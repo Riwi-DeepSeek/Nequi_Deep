@@ -1,0 +1,27 @@
+{
+  "name": "nequi_deep",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "api": "json-server --watch db.json --port 3000",
+    "css": "tailwindcss -i ./css/input.css -o ./css/output.css --watch"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Riwi-DeepSeek/Nequi_Deep.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Riwi-DeepSeek/Nequi_Deep/issues"
+  },
+  "homepage": "https://github.com/Riwi-DeepSeek/Nequi_Deep#readme",
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "json-server": "0.17.4",
+    "tailwindcss": "4.3.5"
+  }
+}
