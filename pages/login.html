@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nequi Deep | Inicio de sesión</title>
+</head>
+
+<body>
+
+    <!-- Encabezado -->
+    <header>
+        <h1>Nequi Deep</h1>
+        <p>Prototipo académico de banca digital</p>
+    </header>
+
+    <!-- Contenido principal -->
+    <main>
+
+        <section class="login-container">
+
+            <!-- Presentación -->
+            <div class="login-presentation">
+
+                <h2>Tu dinero, a tu manera</h2>
+                <p>Administra tu dinero de manera sencilla.</p>
+
+            </div>
+
+            <!-- Contenedor del formulario -->
+            <div class="login-content">
+
+                <h2>Inicia sesión</h2>
+                <p>¡Qué bueno tenerte de vuelta!</p>
+
+                <form id="login-form" method="post">
+
+                    <!-- Correo electrónico -->
+                    <div class="form-field">
+
+                        <label for="email">
+                            Correo electrónico
+                        </label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="Ingresa tu correo"
+                            autocomplete="email"
+                            required
+                            aria-describedby="email-error"
+                        >
+
+                        <p id="email-error" class="field-error" hidden></p>
+
+                    </div>
+
+                    <!-- Contraseña -->
+                    <div class="form-field">
+
+                        <label for="password">
+                            Contraseña
+                        </label>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Ingresa tu contraseña"
+                            autocomplete="current-password"
+                            required
+                            aria-describedby="password-error"
+                        >
+
+                        <p id="password-error" class="field-error" hidden></p>
+
+                    </div>
+
+                    <!-- Mensajes del formulario -->
+                    <div id="login-feedback" role="status"></div>
+
+                    <!-- Botón de ingreso -->
+                    <button type="submit" disabled>
+                        Ingresar
+                    </button>
+
+                </form>
+
+                <!-- Enlace al registro -->
+                <p>
+                    ¿Todavía no tienes una cuenta?
+
+                    <a href="./register.html">
+                        Regístrate
+                    </a>
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Pie de página -->
+    <footer>
+        <p>Nequi Deep | Proyecto académico 2026</p>
+    </footer>
+
+</body>
+
+</html>
