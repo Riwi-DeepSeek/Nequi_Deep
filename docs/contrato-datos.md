@@ -1,0 +1,263 @@
+# Contrato de datos y endpoints
+
+Prototipo académico de banca en línea inspirado en Nequi. Todos los datos son ficticios.
+
+Este documento fija los nombres de campos, las relaciones y los endpoints que el equipo usa. Si algo cambia en `db.json`, se actualiza aquí en el mismo Pull Request.
+
+## 1. Convenciones generales
+
+| Tema | Convención |
+|---|---|
+| Backend | JSON Server **0.17.4** (versión fijada en `package.json`) |
+| URL base | Se define una sola vez en `js/config.js` (`API_URL`) |
+| Acceso desde las pantallas | Solo mediante las funciones de `js/api.js`; nunca con `fetch` directo |
+| `id` | Número entero autoincremental. Lo asigna JSON Server al crear; **no se envía en el `POST`** |
+| Fechas con hora | ISO 8601 en UTC, por ejemplo `2026-01-10T10:00:00Z` |
+| Fecha de nacimiento | Solo fecha, formato `YYYY-MM-DD` |
+| Montos | Número entero en pesos colombianos (COP), sin decimales de formato |
+| Documento, teléfono y número de cuenta | Siempre **texto** (`string`), para no perder ceros a la izquierda |
+
+## 2. Colecciones
+
+### 2.1 `users`
+
+| Campo | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `id` | number | auto | Identificador del usuario |
+| `name` | string | sí | Nombre completo |
+| `document` | string | sí | Documento de identidad. **Único** y no editable después del registro |
+| `birthDate` | string | sí | `YYYY-MM-DD`. No puede ser futura y la persona debe tener 18 años o más |
+| `email` | string | sí | Correo. **Único** |
+| `phone` | string | sí | Teléfono |
+| `password` | string | sí | Contraseña en texto plano (ver limitaciones) |
+| `role` | string | sí | `client` (valor usado hoy) |
+| `createdAt` | string | sí | Fecha de creación en ISO 8601 UTC |
+
+Ejemplo:
+
+```json
+{
+  "id": 1,
+  "name": "Laura Gómez",
+  "document": "1000000001",
+  "birthDate": "1998-05-14",
+  "email": "laura@correo.com",
+  "phone": "3000000001",
+  "password": "Demo1234*",
+  "role": "client",
+  "createdAt": "2026-01-10T10:00:00Z"
+}
+```
+
+### 2.2 `accounts`
+
+| Campo | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `id` | number | auto | Identificador interno de la cuenta |
+| `userId` | number | sí | Dueño de la cuenta. Referencia a `users.id` |
+| `number` | string | sí | Número de cuenta de 10 dígitos. **Único**. Lo genera la aplicación al abrir la cuenta |
+| `type` | string | sí | `savings` (ahorros) o `checking` (corriente) |
+| `balance` | number | sí | Saldo actual. Nunca negativo. Una cuenta nueva empieza en `0` |
+| `status` | string | sí | `active` o `blocked`. Una cuenta bloqueada no permite depósitos, retiros ni transferencias |
+| `createdAt` | string | sí | Fecha de creación en ISO 8601 UTC |
+
+Ejemplo:
+
+```json
+{
+  "id": 1,
+  "userId": 1,
+  "number": "4001234567",
+  "type": "savings",
+  "balance": 1620000,
+  "status": "active",
+  "createdAt": "2026-01-10T10:05:00Z"
+}
+```
+
+### 2.3 `transactions`
+
+| Campo | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `id` | number | auto | Identificador del movimiento |
+| `accountId` | number | sí | Cuenta a la que pertenece el movimiento. Referencia a `accounts.id` |
+| `type` | string | sí | `deposit`, `withdrawal`, `transfer_sent` o `transfer_received` |
+| `amount` | number | sí | Monto del movimiento. Siempre positivo; el signo lo da el `type` |
+| `description` | string | sí | Texto descriptivo |
+| `targetAccount` | string o null | sí | Número de la **cuenta contraparte** en una transferencia (ver abajo). `null` en depósitos y retiros |
+| `balanceAfter` | number | sí | Saldo de `accountId` justo después del movimiento |
+| `date` | string | sí | Fecha y hora en ISO 8601 UTC |
+
+Significado de `type`:
+
+| `type` | Efecto sobre el saldo | `targetAccount` |
+|---|---|---|
+| `deposit` | suma | `null` |
+| `withdrawal` | resta | `null` |
+| `transfer_sent` | resta | número de la cuenta **destino** |
+| `transfer_received` | suma | número de la cuenta **origen** |
+
+Cada transferencia genera **dos** movimientos con la misma `date` y el mismo `amount`: un `transfer_sent` en la cuenta origen y un `transfer_received` en la cuenta destino. En una transferencia entre cuentas propias también se generan los dos.
+
+Ejemplo:
+
+```json
+{
+  "id": 10,
+  "accountId": 3,
+  "type": "transfer_sent",
+  "amount": 350000,
+  "description": "Pago arriendo compartido",
+  "targetAccount": "4001234567",
+  "balanceAfter": 1650000,
+  "date": "2026-02-20T18:30:00Z"
+}
+```
+
+## 3. Relaciones
+
+```
+users (1) ──── (N) accounts (1) ──── (N) transactions
+        users.id = accounts.userId      accounts.id = transactions.accountId
+```
+
+- Un usuario puede tener 0 o más cuentas. Hay un usuario de prueba sin cuentas.
+- Una cuenta pertenece a un solo usuario y puede tener 0 o más movimientos.
+- `transactions.targetAccount` **no** es una llave por `id`: guarda el `number` de la otra cuenta. Para encontrar esa cuenta se usa `getAccountByNumber`.
+- Los movimientos de un usuario se obtienen en dos pasos: primero sus cuentas (`getAccountsByUser`) y luego los movimientos de esos `accountId`.
+
+## 4. Endpoints y funciones de `api.js`
+
+La URL base es `API_URL` (por defecto `http://localhost:3000`).
+
+### Usuarios
+
+| Función | Método y ruta | Devuelve |
+|---|---|---|
+| `getUserById(id)` | `GET /users/:id` | Usuario, o error 404 |
+| `getUserByEmail(email)` | `GET /users?email=...` | Usuario o `null` |
+| `getUserByDocument(document)` | `GET /users?document=...` | Usuario o `null` |
+| `getUserByCredentials(email, password)` | `GET /users?email=...&password=...` | Usuario o `null` (credenciales incorrectas) |
+| `createUser(user)` | `POST /users` | Usuario creado, con su `id` |
+| `updateUser(id, changes)` | `PATCH /users/:id` | Usuario actualizado |
+
+### Cuentas
+
+| Función | Método y ruta | Devuelve |
+|---|---|---|
+| `getAccountsByUser(userId)` | `GET /accounts?userId=...` | Lista de cuentas (puede ser vacía) |
+| `getAccountById(id)` | `GET /accounts/:id` | Cuenta, o error 404 |
+| `getAccountByNumber(number)` | `GET /accounts?number=...` | Cuenta o `null` |
+| `createAccount(account)` | `POST /accounts` | Cuenta creada, con su `id` |
+| `updateAccount(id, changes)` | `PATCH /accounts/:id` | Cuenta actualizada |
+
+### Movimientos
+
+| Función | Método y ruta | Devuelve |
+|---|---|---|
+| `getTransactionsByAccount(accountId)` | `GET /transactions?accountId=...&_sort=date&_order=desc` | Lista, del más reciente al más antiguo |
+| `getLatestTransactions(accountIds, limit = 5)` | `GET /transactions?accountId=1&accountId=2&_sort=date&_order=desc&_limit=5` | Los últimos movimientos de varias cuentas |
+| `getTransactionsPage({ accountIds, type, from, to, page, limit })` | `GET /transactions?accountId=...&type=...&date_gte=...&date_lte=...&_sort=date&_order=desc&_page=...&_limit=...` | `{ transactions, total, page, limit }` |
+| `createTransaction(transaction)` | `POST /transactions` | Movimiento creado, con su `id` |
+
+Notas de `getTransactionsPage`:
+
+- `type`, `from` y `to` son opcionales y se pueden combinar.
+- `from` y `to` se pasan como `YYYY-MM-DD` (lo que entrega un `<input type="date">`).
+- `limit` por defecto es `ITEMS_PER_PAGE` (10, definido en `config.js`).
+- `total` sale del encabezado `X-Total-Count` y sirve para calcular el número de páginas.
+
+## 5. Qué envía el cliente al crear
+
+Sin `id` (lo asigna JSON Server).
+
+Registro de usuario (`createUser`):
+
+```json
+{
+  "name": "Ana Pérez",
+  "document": "1000000005",
+  "birthDate": "2000-01-20",
+  "email": "ana@correo.com",
+  "phone": "3000000005",
+  "password": "Demo1234*",
+  "role": "client",
+  "createdAt": "2026-12-11T20:00:00Z"
+}
+```
+
+Apertura de cuenta (`createAccount`):
+
+```json
+{
+  "userId": 4,
+  "number": "4004567890",
+  "type": "savings",
+  "balance": 0,
+  "status": "active",
+  "createdAt": "2026-12-11T20:00:00Z"
+}
+```
+
+Movimiento (`createTransaction`): todos los campos de la sección 2.3, excepto `id`.
+
+## 6. Reglas que dependen de los datos
+
+**Registro**
+- Antes de `createUser`, llamar a `getUserByEmail` **y** a `getUserByDocument`. Si cualquiera devuelve un usuario, rechazar el registro. Hay que hacer las dos consultas por separado: en JSON Server, `?email=a&document=b` exige que se cumplan ambas a la vez, así que no sirve para detectar duplicados.
+- Si la persona es menor de 18 años, **no** se llama a `createUser`.
+
+**Número de cuenta**
+- Generar 10 dígitos y comprobar con `getAccountByNumber` que no exista. Si existe, generar otro.
+
+**Operaciones**
+- Antes de operar, verificar que la cuenta esté `active` y que el monto sea mayor que 0.
+- Retiros y transferencias: el monto no puede superar `balance`.
+- No se permite transferir a la misma cuenta de origen.
+- Transferencia a terceros: la cuenta destino se busca con `getAccountByNumber`; si devuelve `null`, mostrar error claro. La cuenta destino también debe estar `active`.
+- `balanceAfter` de cada movimiento es el saldo de **su** cuenta tras la operación.
+
+**Transferencias (JSON Server no es atómico)**
+
+Una transferencia son varias peticiones y cualquiera puede fallar. Orden propuesto:
+
+1. `updateAccount` de la cuenta origen (resta el monto).
+2. `updateAccount` de la cuenta destino (suma el monto). Si falla, **revertir el saldo de la cuenta origen** con otro `updateAccount`.
+3. `createTransaction` del `transfer_sent` y del `transfer_received`.
+
+Cómo se maneja exactamente cada fallo queda documentado en el README por quien implemente M4.
+
+## 7. Comportamientos de JSON Server 0.17.4 a tener en cuenta
+
+- Los filtros por igualdad son exactos (`?email=laura@correo.com`) y distinguen mayúsculas.
+- Varios parámetros distintos se combinan con **Y** (`?userId=1&type=savings`).
+- Repetir el mismo parámetro se combina con **O** (`?accountId=1&accountId=2`).
+- Rango de fechas con `date_gte` y `date_lte`. Funciona porque las fechas ISO se comparan como texto.
+- Ordenar con `_sort` y `_order`; paginar con `_page` y `_limit`. El total viene en el encabezado `X-Total-Count`.
+- Una consulta con filtros que no encuentra nada devuelve `[]` con código 200 (no es un error). Pedir un `id` que no existe (`/users/999`) devuelve 404.
+- Con `--watch`, las peticiones de escritura **modifican `db.json`**. Antes de un commit, revisar `git diff db.json`.
+
+## 8. Datos de prueba (`db.json`)
+
+Contraseña de todos los usuarios: `Demo1234*`.
+
+| Usuario | Correo | Documento | Cuentas | Para probar |
+|---|---|---|---|---|
+| Laura Gómez | laura@correo.com | 1000000001 | `4001234567` (ahorros), `4001234568` (corriente) | Usuario con varias cuentas y transferencia entre cuentas propias |
+| Carlos Ramírez | carlos@correo.com | 1000000002 | `4002345678` (ahorros), `4002345679` (corriente, **bloqueada**) | Cuenta bloqueada |
+| Valentina Torres | valentina@correo.com | 1000000003 | `4003456789`, `4003456790` | Transferencias a terceros |
+| Santiago Rojas | santiago@correo.com | 1000000004 | ninguna | Usuario sin cuentas |
+
+Fechas para probar la mayoría de edad en el formulario de registro (referencia: 11 de diciembre de 2026). Estos usuarios **no** existen en `db.json`, porque un menor no se registra:
+
+| Fecha de nacimiento | Resultado esperado |
+|---|---|
+| `2012-03-20` | Rechazado: menor de edad |
+| `2008-12-12` | Rechazado: cumple 18 mañana |
+| `2008-12-11` | Aceptado: cumple 18 hoy |
+
+## 9. Limitaciones del prototipo
+
+- Las contraseñas se guardan y se consultan en texto plano, y `getUserByCredentials` las envía en la URL. Es aceptable solo porque es un ejercicio con datos ficticios; un backend real debe usar contraseñas cifradas y un endpoint de autenticación propio.
+- JSON Server no valida los datos ni maneja transacciones: toda validación vive en el frontend.
+- No hay autenticación real en la API: cualquier cliente puede leer o modificar cualquier recurso.
