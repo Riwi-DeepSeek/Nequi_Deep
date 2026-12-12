@@ -18,10 +18,10 @@
     <!-- Contenido principal -->
     <main>
 
-        <section class="login-container">
+        <section class="login-container grid grid-cols-1 md:grid-cols-2 min-h-screen">
 
             <!-- Presentación -->
-            <div class="login-presentation">
+            <div class="login-presentation flex flex-col justify-center items-center p-8">
 
                 <h2>Tu dinero, a tu manera</h2>
                 <p>Administra tu dinero de manera sencilla.</p>
@@ -29,15 +29,15 @@
             </div>
 
             <!-- Contenedor del formulario -->
-            <div class="login-content">
+            <div class="login-content w-full max-w-md mx-auto p-6 md:p-10">
 
-                <h2>Inicia sesión</h2>
-                <p>¡Qué bueno tenerte de vuelta!</p>
+                <h2 class="text-3xl font-bold mb-2">Inicia sesión</h2>
+                <p class="text-base mb-6">¡Qué bueno tenerte de vuelta!</p>
 
-                <form id="login-form" method="post">
+                <form id="login-form" method="post" class="flex flex-col gap-5">
 
                     <!-- Correo electrónico -->
-                    <div class="form-field">
+                    <div class="form-field flex flex-col gap-2">
 
                         <label for="email">
                             Correo electrónico
@@ -51,6 +51,7 @@
                             autocomplete="email"
                             required
                             aria-describedby="email-error"
+                            class="w-full border rounded-lg p-3"
                         >
 
                         <p id="email-error" class="field-error" hidden></p>
@@ -72,6 +73,7 @@
                             autocomplete="current-password"
                             required
                             aria-describedby="password-error"
+                            class="w-full border rounded-lg p-3"
                         >
 
                         <p id="password-error" class="field-error" hidden></p>
@@ -82,17 +84,19 @@
                     <div id="login-feedback" role="status"></div>
 
                     <!-- Botón de ingreso -->
-                    <button type="submit" disabled>
+                    <button type="submit"
+                     class="w-full border rounded-lg p-3 font-semibold"
+                     disabled>
                         Ingresar
                     </button>
 
                 </form>
 
                 <!-- Enlace al registro -->
-                <p>
+                <p class="text-center mt-6">
                     ¿Todavía no tienes una cuenta?
 
-                    <a href="./register.html">
+                    <a href="./register.html" class="font-semibold hover:underline">
                         Regístrate
                     </a>
                 </p>
