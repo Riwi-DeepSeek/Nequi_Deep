@@ -1,0 +1,306 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "Laura Gómez",
+      "document": "1000000001",
+      "birthDate": "1998-05-14",
+      "email": "laura@correo.com",
+      "phone": "3000000001",
+      "password": "Demo1234*",
+      "role": "client",
+      "createdAt": "2026-01-10T10:00:00Z"
+    },
+    {
+      "id": 2,
+      "name": "Carlos Ramírez",
+      "document": "1000000002",
+      "birthDate": "1990-08-22",
+      "email": "carlos@correo.com",
+      "phone": "3000000002",
+      "password": "Demo1234*",
+      "role": "client",
+      "createdAt": "2026-01-15T09:00:00Z"
+    },
+    {
+      "id": 3,
+      "name": "Valentina Torres",
+      "document": "1000000003",
+      "birthDate": "2001-02-03",
+      "email": "valentina@correo.com",
+      "phone": "3000000003",
+      "password": "Demo1234*",
+      "role": "client",
+      "createdAt": "2026-02-01T14:00:00Z"
+    },
+    {
+      "id": 4,
+      "name": "Santiago Rojas",
+      "document": "1000000004",
+      "birthDate": "1985-11-30",
+      "email": "santiago@correo.com",
+      "phone": "3000000004",
+      "password": "Demo1234*",
+      "role": "client",
+      "createdAt": "2026-03-01T08:30:00Z"
+    }
+  ],
+  "accounts": [
+    {
+      "id": 1,
+      "userId": 1,
+      "number": "4001234567",
+      "type": "savings",
+      "balance": 1620000,
+      "status": "active",
+      "createdAt": "2026-01-10T10:05:00Z"
+    },
+    {
+      "id": 2,
+      "userId": 1,
+      "number": "4001234568",
+      "type": "checking",
+      "balance": 500000,
+      "status": "active",
+      "createdAt": "2026-01-12T11:00:00Z"
+    },
+    {
+      "id": 3,
+      "userId": 2,
+      "number": "4002345678",
+      "type": "savings",
+      "balance": 1370000,
+      "status": "active",
+      "createdAt": "2026-01-15T09:05:00Z"
+    },
+    {
+      "id": 4,
+      "userId": 2,
+      "number": "4002345679",
+      "type": "checking",
+      "balance": 700000,
+      "status": "blocked",
+      "createdAt": "2026-01-20T09:30:00Z"
+    },
+    {
+      "id": 5,
+      "userId": 3,
+      "number": "4003456789",
+      "type": "savings",
+      "balance": 1010000,
+      "status": "active",
+      "createdAt": "2026-02-01T14:05:00Z"
+    },
+    {
+      "id": 6,
+      "userId": 3,
+      "number": "4003456790",
+      "type": "checking",
+      "balance": 200000,
+      "status": "active",
+      "createdAt": "2026-02-10T15:00:00Z"
+    }
+  ],
+  "transactions": [
+    {
+      "id": 1,
+      "accountId": 1,
+      "type": "deposit",
+      "amount": 500000,
+      "description": "Depósito inicial",
+      "targetAccount": null,
+      "balanceAfter": 500000,
+      "date": "2026-01-10T10:10:00Z"
+    },
+    {
+      "id": 2,
+      "accountId": 2,
+      "type": "deposit",
+      "amount": 300000,
+      "description": "Depósito inicial",
+      "targetAccount": null,
+      "balanceAfter": 300000,
+      "date": "2026-01-12T11:05:00Z"
+    },
+    {
+      "id": 3,
+      "accountId": 3,
+      "type": "deposit",
+      "amount": 2000000,
+      "description": "Depósito inicial",
+      "targetAccount": null,
+      "balanceAfter": 2000000,
+      "date": "2026-01-15T09:10:00Z"
+    },
+    {
+      "id": 4,
+      "accountId": 4,
+      "type": "deposit",
+      "amount": 800000,
+      "description": "Depósito inicial",
+      "targetAccount": null,
+      "balanceAfter": 800000,
+      "date": "2026-01-20T09:35:00Z"
+    },
+    {
+      "id": 5,
+      "accountId": 1,
+      "type": "deposit",
+      "amount": 1200000,
+      "description": "Consignación de nómina",
+      "targetAccount": null,
+      "balanceAfter": 1700000,
+      "date": "2026-02-01T10:00:00Z"
+    },
+    {
+      "id": 6,
+      "accountId": 5,
+      "type": "deposit",
+      "amount": 600000,
+      "description": "Depósito inicial",
+      "targetAccount": null,
+      "balanceAfter": 600000,
+      "date": "2026-02-01T14:10:00Z"
+    },
+    {
+      "id": 7,
+      "accountId": 4,
+      "type": "withdrawal",
+      "amount": 100000,
+      "description": "Retiro en cajero",
+      "targetAccount": null,
+      "balanceAfter": 700000,
+      "date": "2026-02-05T16:20:00Z"
+    },
+    {
+      "id": 8,
+      "accountId": 6,
+      "type": "deposit",
+      "amount": 250000,
+      "description": "Depósito inicial",
+      "targetAccount": null,
+      "balanceAfter": 250000,
+      "date": "2026-02-10T15:05:00Z"
+    },
+    {
+      "id": 9,
+      "accountId": 1,
+      "type": "withdrawal",
+      "amount": 150000,
+      "description": "Retiro en cajero",
+      "targetAccount": null,
+      "balanceAfter": 1550000,
+      "date": "2026-02-15T12:00:00Z"
+    },
+    {
+      "id": 10,
+      "accountId": 3,
+      "type": "transfer_sent",
+      "amount": 350000,
+      "description": "Pago arriendo compartido",
+      "targetAccount": "4001234567",
+      "balanceAfter": 1650000,
+      "date": "2026-02-20T18:30:00Z"
+    },
+    {
+      "id": 11,
+      "accountId": 1,
+      "type": "transfer_received",
+      "amount": 350000,
+      "description": "Pago arriendo compartido",
+      "targetAccount": "4002345678",
+      "balanceAfter": 1900000,
+      "date": "2026-02-20T18:30:00Z"
+    },
+    {
+      "id": 12,
+      "accountId": 1,
+      "type": "transfer_sent",
+      "amount": 200000,
+      "description": "Transferencia entre mis cuentas",
+      "targetAccount": "4001234568",
+      "balanceAfter": 1700000,
+      "date": "2026-03-02T09:15:00Z"
+    },
+    {
+      "id": 13,
+      "accountId": 2,
+      "type": "transfer_received",
+      "amount": 200000,
+      "description": "Transferencia entre mis cuentas",
+      "targetAccount": "4001234567",
+      "balanceAfter": 500000,
+      "date": "2026-03-02T09:15:00Z"
+    },
+    {
+      "id": 14,
+      "accountId": 5,
+      "type": "deposit",
+      "amount": 450000,
+      "description": "Pago por trabajo freelance",
+      "targetAccount": null,
+      "balanceAfter": 1050000,
+      "date": "2026-03-05T11:40:00Z"
+    },
+    {
+      "id": 15,
+      "accountId": 3,
+      "type": "withdrawal",
+      "amount": 400000,
+      "description": "Retiro en cajero",
+      "targetAccount": null,
+      "balanceAfter": 1250000,
+      "date": "2026-03-10T10:10:00Z"
+    },
+    {
+      "id": 16,
+      "accountId": 5,
+      "type": "transfer_sent",
+      "amount": 120000,
+      "description": "Reintegro de almuerzo",
+      "targetAccount": "4002345678",
+      "balanceAfter": 930000,
+      "date": "2026-03-12T13:00:00Z"
+    },
+    {
+      "id": 17,
+      "accountId": 3,
+      "type": "transfer_received",
+      "amount": 120000,
+      "description": "Reintegro de almuerzo",
+      "targetAccount": "4003456789",
+      "balanceAfter": 1370000,
+      "date": "2026-03-12T13:00:00Z"
+    },
+    {
+      "id": 18,
+      "accountId": 6,
+      "type": "withdrawal",
+      "amount": 50000,
+      "description": "Retiro en cajero",
+      "targetAccount": null,
+      "balanceAfter": 200000,
+      "date": "2026-03-15T17:45:00Z"
+    },
+    {
+      "id": 19,
+      "accountId": 1,
+      "type": "transfer_sent",
+      "amount": 80000,
+      "description": "Regalo de cumpleaños",
+      "targetAccount": "4003456789",
+      "balanceAfter": 1620000,
+      "date": "2026-03-20T19:00:00Z"
+    },
+    {
+      "id": 20,
+      "accountId": 5,
+      "type": "transfer_received",
+      "amount": 80000,
+      "description": "Regalo de cumpleaños",
+      "targetAccount": "4001234567",
+      "balanceAfter": 1010000,
+      "date": "2026-03-20T19:00:00Z"
+    }
+  ]
+}
