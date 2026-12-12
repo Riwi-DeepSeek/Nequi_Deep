@@ -1,0 +1,181 @@
+import { API_URL, ITEMS_PER_PAGE } from "./config.js";
+
+export class ApiError extends Error {
+  constructor(message, status = null) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+async function request(path, { method = "GET", body, errorMessage } = {}) {
+  const options = { method, headers: {} };
+
+  if (body !== undefined) {
+    options.headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(body);
+  }
+
+  let response;
+  try {
+    response = await fetch(`${API_URL}${path}`, options);
+  } catch {
+    throw new ApiError(
+      "No se pudo conectar con el servidor. Verifica que esté en ejecución."
+    );
+  }
+
+  if (!response.ok) {
+    throw new ApiError(
+      errorMessage || "Ocurrió un error al procesar la solicitud.",
+      response.status
+    );
+  }
+
+  const data = await response.json();
+  const total = response.headers.get("X-Total-Count");
+  return { data, total: total === null ? null : Number(total) };
+}
+
+async function requestData(path, options) {
+  const { data } = await request(path, options);
+  return data;
+}
+
+async function requestFirst(path, options) {
+  const data = await requestData(path, options);
+  return data[0] || null;
+}
+
+const enc = encodeURIComponent;
+
+/* ---------- Usuarios ---------- */
+
+export function getUserById(id) {
+  return requestData(`/users/${enc(id)}`, {
+    errorMessage: "No se pudo cargar el usuario.",
+  });
+}
+
+export function getUserByEmail(email) {
+  return requestFirst(`/users?email=${enc(email)}`, {
+    errorMessage: "No se pudo consultar el correo.",
+  });
+}
+
+export function getUserByDocument(document) {
+  return requestFirst(`/users?document=${enc(document)}`, {
+    errorMessage: "No se pudo consultar el documento.",
+  });
+}
+
+export function getUserByCredentials(email, password) {
+  return requestFirst(`/users?email=${enc(email)}&password=${enc(password)}`, {
+    errorMessage: "No se pudo iniciar sesión.",
+  });
+}
+
+export function createUser(user) {
+  return requestData("/users", {
+    method: "POST",
+    body: user,
+    errorMessage: "No se pudo crear el usuario.",
+  });
+}
+
+export function updateUser(id, changes) {
+  return requestData(`/users/${enc(id)}`, {
+    method: "PATCH",
+    body: changes,
+    errorMessage: "No se pudo actualizar el usuario.",
+  });
+}
+
+/* ---------- Cuentas ---------- */
+
+export function getAccountsByUser(userId) {
+  return requestData(`/accounts?userId=${enc(userId)}`, {
+    errorMessage: "No se pudieron cargar las cuentas.",
+  });
+}
+
+export function getAccountById(id) {
+  return requestData(`/accounts/${enc(id)}`, {
+    errorMessage: "No se pudo cargar la cuenta.",
+  });
+}
+
+export function getAccountByNumber(number) {
+  return requestFirst(`/accounts?number=${enc(number)}`, {
+    errorMessage: "No se pudo consultar la cuenta.",
+  });
+}
+
+export function createAccount(account) {
+  return requestData("/accounts", {
+    method: "POST",
+    body: account,
+    errorMessage: "No se pudo crear la cuenta.",
+  });
+}
+
+export function updateAccount(id, changes) {
+  return requestData(`/accounts/${enc(id)}`, {
+    method: "PATCH",
+    body: changes,
+    errorMessage: "No se pudo actualizar la cuenta.",
+  });
+}
+
+/* ---------- Movimientos ---------- */
+
+export function getTransactionsByAccount(accountId) {
+  return requestData(
+    `/transactions?accountId=${enc(accountId)}&_sort=date&_order=desc`,
+    { errorMessage: "No se pudieron cargar los movimientos." }
+  );
+}
+
+export function getLatestTransactions(accountIds, limit = 5) {
+  const params = new URLSearchParams();
+  accountIds.forEach((id) => params.append("accountId", id));
+  params.set("_sort", "date");
+  params.set("_order", "desc");
+  params.set("_limit", limit);
+
+  return requestData(`/transactions?${params}`, {
+    errorMessage: "No se pudieron cargar los movimientos.",
+  });
+}
+
+export async function getTransactionsPage({
+  accountIds,
+  type,
+  from,
+  to,
+  page = 1,
+  limit = ITEMS_PER_PAGE,
+}) {
+  const params = new URLSearchParams();
+  accountIds.forEach((id) => params.append("accountId", id));
+  if (type) params.set("type", type);
+  if (from) params.set("date_gte", `${from}T00:00:00.000Z`);
+  if (to) params.set("date_lte", `${to}T23:59:59.999Z`);
+  params.set("_sort", "date");
+  params.set("_order", "desc");
+  params.set("_page", page);
+  params.set("_limit", limit);
+
+  const { data, total } = await request(`/transactions?${params}`, {
+    errorMessage: "No se pudo cargar el historial.",
+  });
+  return { transactions: data, total, page, limit };
+}
+
+export function createTransaction(transaction) {
+  return requestData("/transactions", {
+    method: "POST",
+    body: transaction,
+    errorMessage: "No se pudo registrar el movimiento.",
+  });
+}
