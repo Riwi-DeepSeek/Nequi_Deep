@@ -10,6 +10,7 @@ Para conectar otro backend (o levantar JSON Server en otro puerto) cambia solo e
 Todas las peticiones viven en `js/api.js`; las pantallas nunca usan `fetch` directamente,
 sino las funciones de ese archivo (por ejemplo `getAccountsByUser(1)`).
 
-```js
-Contrato de datos y endpoints: [docs/contrato-datos.md](docs/contrato-datos.md)
-```
+## Documentación
+
+- Contrato de datos y endpoints: [docs/contrato-datos.md](docs/contrato-datos.md)
+- Pruebas de autenticación: [docs/pruebas-auth.md](docs/pruebas-auth.md)
