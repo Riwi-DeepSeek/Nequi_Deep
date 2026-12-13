@@ -21,13 +21,13 @@
 
     <main>
 
-        <section class="register-container">
+        <section class="register-container grid grid-cols-1 md:grid-cols-2 min-h-screen">
 
             <!-- PRESENTACIÓN -->
 
-            <div class="register-presentation">
+            <div class="register-presentation flex flex-col justify-center items-center text-center p-6 md:p-10">
 
-                <h2>Empieza a manejar tu dinero a tu manera</h2>
+                <h2 >Empieza a manejar tu dinero a tu manera</h2>
 
                 <p>
                     Crea tu cuenta y descubre una forma sencilla
@@ -39,28 +39,28 @@
 
             <!-- CONTENEDOR DEL FORMULARIO -->
 
-            <div class="register-content">
+            <div class="register-content w-full max-w-xl mx-auto p-4 sm:p-6 lg:p-10">
 
-                <h2>Crea tu cuenta</h2>
+                <h2 class="text-2xl md:text-3xl font-bold mb-2">Crea tu cuenta</h2>
 
-                <p>Completa los siguientes datos para registrarte.</p>
+                <p class="text-base mb-6">Completa los siguientes datos para registrarte.</p>
 
 
                 <!-- FORMULARIO -->
 
-                <form id="register-form" method="post">
+                <form id="register-form" method="post" class="flex flex-col gap-6">
 
 
                     <!-- INFORMACIÓN PERSONAL -->
 
-                    <fieldset>
+                    <fieldset class="grid grid-cols-1 lg:grid-cols-2 gap-4 min-w-0">
 
-                        <legend>Información personal</legend>
+                        <legend class="font-semibold text-lg mb-4">Información personal</legend>
 
 
                         <!-- Nombre completo -->
 
-                        <div class="form-field">
+                        <div class="form-field flex flex-col gap-2 min-w-0">
 
                             <label for="name">Nombre completo</label>
 
@@ -72,6 +72,7 @@
                                 autocomplete="name"
                                 required
                                 aria-describedby="name-error"
+                                class="form-field flex flex-col gap-2 min-w-0"
                             >
 
                             <p id="name-error"
@@ -96,6 +97,7 @@
                                 inputmode="numeric"
                                 required
                                 aria-describedby="document-error"
+                                class="form-field flex flex-col gap-2 min-w-0"
                             >
 
                             <p id="document-error"
@@ -119,6 +121,7 @@
                                 autocomplete="bday"
                                 required
                                 aria-describedby="birthDate-error"
+                                class="form-field flex flex-col gap-2 min-w-0"
                             >
 
                             <p id="birthDate-error"
@@ -143,6 +146,7 @@
                                 autocomplete="tel"
                                 required
                                 aria-describedby="phone-error"
+                                class="form-field flex flex-col gap-2 min-w-0"
                             >
 
                             <p id="phone-error"
@@ -167,6 +171,7 @@
                                 autocomplete="email"
                                 required
                                 aria-describedby="email-error"
+                                class="form-field flex flex-col gap-2 min-w-0"
                             >
 
                             <p id="email-error"
@@ -179,7 +184,7 @@
 
                     <!-- SEGURIDAD DE LA CUENTA -->
 
-                    <fieldset>
+                    <fieldset class="grid grid-cols-1 lg:grid-cols-2 gap-4 min-w-0">
 
                         <legend>Seguridad de tu cuenta</legend>
 
@@ -200,6 +205,7 @@
                                 autocomplete="new-password"
                                 required
                                 aria-describedby="password-error"
+                                class="form-field flex flex-col gap-2 min-w-0"
                             >
 
                             <p id="password-error"
@@ -224,6 +230,7 @@
                                 autocomplete="new-password"
                                 required
                                 aria-describedby="confirmPassword-error"
+                                class="form-field flex flex-col gap-2 min-w-0"
                             >
 
                             <p id="confirmPassword-error"
@@ -243,7 +250,8 @@
 
                     <div class="form-actions">
 
-                        <button type="submit" disabled>
+                        <button type="submit" disabled
+                        class="w-full border rounded-lg p-3 font-semibold">
                             Crear cuenta
                         </button>
 
@@ -254,10 +262,11 @@
 
                 <!-- ENLACE AL INICIO DE SESIÓN -->
 
-                <p>
+                <p class="text-center mt-6">
                     ¿Ya tienes una cuenta?
 
-                    <a href="./login.html">
+                    <a href="./login.html"
+                    class="font-semibold hover:underline">
                         Inicia sesión
                     </a>
                 </p>
