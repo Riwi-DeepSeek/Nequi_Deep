@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nequi Deep | Registro</title>
+</head>
+
+<body>
+
+    <!-- ENCABEZADO -->
+
+    <header>
+        <h1>Nequi Deep</h1>
+        <p>Prototipo académico de banca digital</p>
+    </header>
+
+
+    <!-- CONTENIDO PRINCIPAL -->
+
+    <main>
+
+        <section class="register-container grid grid-cols-1 md:grid-cols-2 min-h-screen">
+
+            <!-- PRESENTACIÓN -->
+
+            <div class="register-presentation flex flex-col justify-center items-center text-center p-6 md:p-10">
+
+                <h2 >Empieza a manejar tu dinero a tu manera</h2>
+
+                <p>
+                    Crea tu cuenta y descubre una forma sencilla
+                    de administrar tu dinero.
+                </p>
+
+            </div>
+
+
+            <!-- CONTENEDOR DEL FORMULARIO -->
+
+            <div class="register-content w-full max-w-xl mx-auto p-4 sm:p-6 lg:p-10">
+
+                <h2 class="text-2xl md:text-3xl font-bold mb-2">Crea tu cuenta</h2>
+
+                <p class="text-base mb-6">Completa los siguientes datos para registrarte.</p>
+
+
+                <!-- FORMULARIO -->
+
+                <form id="register-form" method="post" class="flex flex-col gap-6">
+
+
+                    <!-- INFORMACIÓN PERSONAL -->
+
+                    <fieldset class="grid grid-cols-1 lg:grid-cols-2 gap-4 min-w-0">
+
+                        <legend class="font-semibold text-lg mb-4">Información personal</legend>
+
+
+                        <!-- Nombre completo -->
+
+                        <div class="form-field flex flex-col gap-2 min-w-0">
+
+                            <label for="name">Nombre completo</label>
+
+                            <input
+                                type="text"
+                                id="name"
+                                name="name"
+                                placeholder="Ingresa tu nombre completo"
+                                autocomplete="name"
+                                required
+                                aria-describedby="name-error"
+                                class="form-field flex flex-col gap-2 min-w-0"
+                            >
+
+                            <p id="name-error"
+                               class="field-error" hidden></p>
+
+                        </div>
+
+
+                        <!-- Documento de identidad -->
+
+                        <div class="form-field">
+
+                            <label for="document">
+                                Documento de identidad
+                            </label>
+
+                            <input
+                                type="text"
+                                id="document"
+                                name="document"
+                                placeholder="Ingresa tu documento"
+                                inputmode="numeric"
+                                required
+                                aria-describedby="document-error"
+                                class="form-field flex flex-col gap-2 min-w-0"
+                            >
+
+                            <p id="document-error"
+                               class="field-error" hidden></p>
+
+                        </div>
+
+
+                        <!-- Fecha de nacimiento -->
+
+                        <div class="form-field">
+
+                            <label for="birthDate">
+                                Fecha de nacimiento
+                            </label>
+
+                            <input
+                                type="date"
+                                id="birthDate"
+                                name="birthDate"
+                                autocomplete="bday"
+                                required
+                                aria-describedby="birthDate-error"
+                                class="form-field flex flex-col gap-2 min-w-0"
+                            >
+
+                            <p id="birthDate-error"
+                               class="field-error" hidden></p>
+
+                        </div>
+
+
+                        <!-- Número de celular -->
+
+                        <div class="form-field">
+
+                            <label for="phone">
+                                Número de celular
+                            </label>
+
+                            <input
+                                type="tel"
+                                id="phone"
+                                name="phone"
+                                placeholder="Ingresa tu celular"
+                                autocomplete="tel"
+                                required
+                                aria-describedby="phone-error"
+                                class="form-field flex flex-col gap-2 min-w-0"
+                            >
+
+                            <p id="phone-error"
+                               class="field-error" hidden></p>
+
+                        </div>
+
+
+                        <!-- Correo electrónico -->
+
+                        <div class="form-field">
+
+                            <label for="email">
+                                Correo electrónico
+                            </label>
+
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                placeholder="Ingresa tu correo"
+                                autocomplete="email"
+                                required
+                                aria-describedby="email-error"
+                                class="form-field flex flex-col gap-2 min-w-0"
+                            >
+
+                            <p id="email-error"
+                               class="field-error" hidden></p>
+
+                        </div>
+
+                    </fieldset>
+
+
+                    <!-- SEGURIDAD DE LA CUENTA -->
+
+                    <fieldset class="grid grid-cols-1 lg:grid-cols-2 gap-4 min-w-0">
+
+                        <legend>Seguridad de tu cuenta</legend>
+
+
+                        <!-- Contraseña -->
+
+                        <div class="form-field">
+
+                            <label for="password">
+                                Crea tu contraseña
+                            </label>
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Ingresa tu contraseña"
+                                autocomplete="new-password"
+                                required
+                                aria-describedby="password-error"
+                                class="form-field flex flex-col gap-2 min-w-0"
+                            >
+
+                            <p id="password-error"
+                               class="field-error" hidden></p>
+
+                        </div>
+
+
+                        <!-- Confirmar contraseña -->
+
+                        <div class="form-field">
+
+                            <label for="confirmPassword">
+                                Confirma tu contraseña
+                            </label>
+
+                            <input
+                                type="password"
+                                id="confirmPassword"
+                                name="confirmPassword"
+                                placeholder="Repite tu contraseña"
+                                autocomplete="new-password"
+                                required
+                                aria-describedby="confirmPassword-error"
+                                class="form-field flex flex-col gap-2 min-w-0"
+                            >
+
+                            <p id="confirmPassword-error"
+                               class="field-error" hidden></p>
+
+                        </div>
+
+                    </fieldset>
+
+
+                    <!-- MENSAJES DE FEEDBACK -->
+
+                    <div id="register-feedback" role="status"></div>
+
+
+                    <!-- BOTÓN DE REGISTRO -->
+
+                    <div class="form-actions">
+
+                        <button type="submit" disabled
+                        class="w-full border rounded-lg p-3 font-semibold">
+                            Crear cuenta
+                        </button>
+
+                    </div>
+
+                </form>
+
+
+                <!-- ENLACE AL INICIO DE SESIÓN -->
+
+                <p class="text-center mt-6">
+                    ¿Ya tienes una cuenta?
+
+                    <a href="./login.html"
+                    class="font-semibold hover:underline">
+                        Inicia sesión
+                    </a>
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- PIE DE PÁGINA -->
+
+    <footer>
+        <p>Nequi Deep | Proyecto académico 2026</p>
+    </footer>
+
+</body>
+
+</html>
