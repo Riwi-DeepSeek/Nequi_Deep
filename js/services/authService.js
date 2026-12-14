@@ -1,91 +1,88 @@
-const API_URL = "http://localhost:3000/users";
+import {
+    createUser,
+    getUserByEmail,
+    getUserByDocument,
+    getUserByCredentials,
+} from "../api.js";
 
-// Consultar usuarios
-async function getUsers() {
-    const response = await fetch(API_URL);
+// Clave con la que guardamos la sesión en sessionStorage
+const SESSION_KEY = "user";
 
-    if (!response.ok) {
-        throw new Error("No se pudo conectar con el servidor");
+// Página a la que se vuelve al cerrar sesión (ruta relativa a /pages)
+const LOGIN_PAGE = "./login.html";
+
+// Calcula la edad exacta a partir de una fecha "YYYY-MM-DD"
+function getAge(birthDate) {
+    const birth = new Date(`${birthDate}T00:00:00`);
+    const today = new Date();
+
+    let age = today.getFullYear() - birth.getFullYear();
+    const month = today.getMonth() - birth.getMonth();
+
+    if (month < 0 || (month === 0 && today.getDate() < birth.getDate())) {
+        age--;
     }
 
-    return await response.json();
+    return age;
 }
 
 // Registrar usuario
 export async function register(userData) {
-
-    const users = await getUsers();
+    const email = userData.email.trim().toLowerCase();
 
     // Validar mayoría de edad
-    const birthDate = new Date(userData.birthDate + "T00:00:00");
-    const today = new Date();
-
-    let age = today.getFullYear() - birthDate.getFullYear();
-
-    const month = today.getMonth() - birthDate.getMonth();
-
-    if (month < 0 || (month === 0 && today.getDate() < birthDate.getDate())) {
-        age--;
-    }
+    const age = getAge(userData.birthDate);
 
     if (!Number.isFinite(age) || age < 18) {
-        throw new Error("Debes ser mayor de edad para registrarte");
+        throw new Error("Debes ser mayor de edad para registrarte.");
     }
 
-    // Validar correo registrado
-    const emailExists = users.some(
-        user => user.email.toLowerCase() === userData.email.toLowerCase()
-    );
+    // Validar correo y documento duplicados (las dos consultas van a la vez)
+    const [userWithEmail, userWithDocument] = await Promise.all([
+        getUserByEmail(email),
+        getUserByDocument(userData.document),
+    ]);
 
-    if (emailExists) {
-        throw new Error("El correo ya está registrado");
+    if (userWithEmail) {
+        throw new Error("El correo ya está registrado.");
     }
 
-    // Validar documento registrado
-    const documentExists = users.some(
-        user => String(user.document) === userData.document
-    );
-
-    if (documentExists) {
-        throw new Error("El documento ya está registrado");
+    if (userWithDocument) {
+        throw new Error("El documento ya está registrado.");
     }
 
-    // Guardar usuario
-    const response = await fetch(API_URL, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(userData)
+    // El rol y la fecha de creación los pone el sistema, no el formulario
+    return createUser({
+        ...userData,
+        email,
+        role: "client",
+        createdAt: new Date().toISOString(),
     });
-
-    if (!response.ok) {
-        throw new Error("No se pudo realizar el registro");
-    }
-
-    return await response.json();
 }
 
 // Iniciar sesión
 export async function login(email, password) {
-
-    const users = await getUsers();
-
-    const user = users.find(
-        user => user.email.toLowerCase() === email.toLowerCase()
-        && user.password === password
-    );
+    const user = await getUserByCredentials(email.trim().toLowerCase(), password);
 
     if (!user) {
-        throw new Error("Correo o contraseña incorrectos");
+        throw new Error("Correo o contraseña incorrectos.");
     }
 
     // Guardar sesión sin la contraseña
-    sessionStorage.setItem("user", JSON.stringify({
-        id: user.id,
-        name: user.name,
-        email: user.email
-    }));
+    const session = { id: user.id, name: user.name, email: user.email, role: user.role };
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
 
-    return user;
+    return session;
+}
+
+// Leer la sesión actual (null si no hay nadie logueado)
+export function getSession() {
+    const session = sessionStorage.getItem(SESSION_KEY);
+    return session ? JSON.parse(session) : null;
+}
+
+// Cerrar sesión y volver al login
+export function logout() {
+    sessionStorage.removeItem(SESSION_KEY);
+    window.location.href = LOGIN_PAGE;
 }
