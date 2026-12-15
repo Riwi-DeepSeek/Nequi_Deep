@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Nequi Deep | Inicio</title>
+
+    <link rel="stylesheet" href="../css/output.css">
+
+    <script type="module">
+        import { requireAuth } from "../js/utils/guard.js";
+        await requireAuth();
+    </script>
+</head>
+
+<body class="min-h-screen bg-fondo lg:flex">
+
+    <aside class="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-linear-180 from-[#260027] to-[#3B0647] p-6 text-white lg:flex">
+        <a href="./dashboard.html" class="text-h2 font-extrabold">Nequi <span class="text-acento">Deep</span></a>
+
+        <nav class="mt-10" aria-label="Menú principal">
+            <ul class="flex flex-col gap-2 font-semibold">
+                <li>
+                    <a href="./dashboard.html" aria-current="page" class="flex items-center gap-3 rounded-2xl bg-acento px-4 py-3 shadow-elevated">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
+                        Inicio
+                    </a>
+                </li>
+                <li>
+                    <a href="./history.html" class="flex items-center gap-3 rounded-2xl px-4 py-3 text-[#E5D8EA] hover:bg-white/10 hover:text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4" /><path d="M4 7h16" /><path d="m16 21 4-4-4-4" /><path d="M20 17H4" /></svg>
+                        Movimientos
+                    </a>
+                </li>
+                <li>
+                    <a href="./accounts.html" class="flex items-center gap-3 rounded-2xl px-4 py-3 text-[#E5D8EA] hover:bg-white/10 hover:text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2" /><path d="M2 10h20" /></svg>
+                        Cuentas
+                    </a>
+                </li>
+                <li>
+                    <a href="./profile.html" class="flex items-center gap-3 rounded-2xl px-4 py-3 text-[#E5D8EA] hover:bg-white/10 hover:text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                        Perfil
+                    </a>
+                </li>
+                <li>
+                    <a href="./help.html" class="flex items-center gap-3 rounded-2xl px-4 py-3 text-[#E5D8EA] hover:bg-white/10 hover:text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><path d="M12 17h.01" /></svg>
+                        Ayuda
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="mt-auto flex flex-col gap-4">
+            <div class="rounded-[1.5rem] bg-white/10 p-5 text-center">
+                <svg class="mx-auto text-[#FFB547]" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 18h20l-2-11-5 4-3-7-3 7-5-4z" /></svg>
+                <p class="mt-2 text-small text-[#E5D8EA]">Descubre más beneficios con Nequi Deep</p>
+                <a href="./accounts.html" class="btn mt-3 w-full bg-white py-2 text-texto-principal hover:opacity-90">Explorar</a>
+            </div>
+            <button type="button" data-logout class="flex items-center gap-3 rounded-2xl px-4 py-3 font-semibold text-[#E5D8EA] hover:bg-white/10 hover:text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" x2="9" y1="12" y2="12" /></svg>
+                Cerrar sesión
+            </button>
+        </div>
+    </aside>
+
+    <div class="min-w-0 flex-1 pb-28 lg:pb-8">
+
+        <header class="rounded-b-[2rem] bg-linear-145 from-[#260027] to-[#3B0647] px-6 pb-28 pt-6 text-white lg:hidden">
+            <div class="flex items-center justify-between">
+                <span class="text-h3 font-extrabold">Nequi <span class="text-acento">Deep</span></span>
+                <div class="flex items-center gap-1">
+                    <button type="button" class="relative rounded-full p-2 hover:bg-white/10" aria-label="Notificaciones">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
+                    </button>
+                    <button type="button" data-logout class="rounded-full p-2 hover:bg-white/10" aria-label="Cerrar sesión">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="mt-6 flex items-center gap-4">
+                <span data-user-initial class="grid h-14 w-14 place-items-center rounded-full bg-acento text-h2 font-extrabold" aria-hidden="true">U</span>
+                <p class="leading-tight">
+                    <span class="text-[#E5D8EA]">Hola,</span><br>
+                    <span data-user-name class="text-h2 font-extrabold">Usuario</span>
+                </p>
+            </div>
+        </header>
+
+        <div class="hidden items-center gap-4 px-8 pt-6 lg:flex">
+            <label class="relative flex-1">
+                <span class="sr-only">Buscar</span>
+                <svg class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-texto-secundario" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
+                <input type="search" id="dashboard-search" placeholder="Buscar..." class="input-field max-w-xl rounded-full pl-12">
+            </label>
+            <button type="button" class="relative rounded-full p-2 text-texto-principal hover:bg-white" aria-label="Notificaciones">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
+            </button>
+            <a href="./profile.html" data-user-initial class="grid h-11 w-11 place-items-center rounded-full bg-boton-secundario font-extrabold text-white" aria-label="Ir a mi perfil">U</a>
+        </div>
+
+        <main class="mx-auto -mt-20 flex max-w-6xl flex-col gap-6 px-4 lg:mt-6 lg:px-8">
+
+            <div class="grid gap-6 lg:grid-cols-3">
+
+                <section class="card relative overflow-hidden rounded-[1.5rem] bg-linear-120 from-white via-white to-[#EBD9F5] shadow-elevated lg:col-span-2 lg:p-8" aria-labelledby="balance-title" aria-live="polite">
+                    <div class="hidden lg:block">
+                        <h1 class="text-display font-extrabold">Hola, <span data-user-name>Usuario</span></h1>
+                        <p class="mt-1 text-texto-secundario">Tu dinero, siempre contigo.</p>
+                    </div>
+
+                    <div class="relative z-10 lg:mt-8">
+                        <div class="flex items-center gap-2">
+                            <h2 id="balance-title" class="text-small font-bold">Tu saldo disponible</h2>
+                            <button type="button" id="toggle-balance" class="rounded-full p-1 text-texto-secundario hover:bg-fondo" aria-label="Ocultar saldo" aria-pressed="false">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+                            </button>
+                        </div>
+
+                        <div id="balance-loading" class="mt-2 h-10 w-52 animate-pulse rounded-lg bg-fondo" hidden></div>
+
+                        <div id="balance-error" class="mt-2 flex flex-wrap items-center gap-3" role="alert" hidden>
+                            <p class="font-bold text-error">No pudimos cargar tu saldo.</p>
+                            <button type="button" id="balance-retry" class="btn btn-outline py-2">Reintentar</button>
+                        </div>
+
+                        <div id="balance-content">
+                            <p id="total-balance" class="text-display font-extrabold">$ 0</p>
+                            <p class="text-small text-texto-secundario">En <span id="accounts-count">0</span> cuenta(s)</p>
+                        </div>
+
+                        <a href="./accounts.html" class="btn btn-primary mt-5 py-2">Ver el detalle de tu plata</a>
+                    </div>
+
+                    <svg class="pointer-events-none absolute bottom-4 right-4 hidden w-1/2 sm:block max-w-sm text-acento opacity-80" viewBox="0 0 300 90" fill="none" aria-hidden="true">
+                        <path d="M0 70 C 30 70, 40 45, 70 55 S 110 85, 140 60 S 180 20, 210 45 S 260 70, 300 10" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                    </svg>
+                </section>
+
+                <section class="card rounded-[1.5rem]" aria-labelledby="shortcuts-title">
+                    <div class="mb-4 flex items-center justify-between gap-4">
+                        <h2 id="shortcuts-title" class="text-h3 font-bold">Tus accesos</h2>
+                        <a href="./history.html" class="whitespace-nowrap text-small font-bold text-acento hover:underline">Ver historial →</a>
+                    </div>
+                    <ul class="grid grid-cols-3 gap-3 text-center">
+                        <li>
+                            <a href="./deposit.html" class="flex flex-col items-center gap-2 rounded-2xl bg-[#F7F3FA] px-2 py-4 font-semibold text-small transition hover:-translate-y-1 hover:shadow-card">
+                                <svg class="text-acento" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M8 12h8" /><path d="M12 8v8" /></svg>
+                                Depositar
+                            </a>
+                        </li>
+                        <li>
+                            <a href="./withdraw.html" class="flex flex-col items-center gap-2 rounded-2xl bg-[#F7F3FA] px-2 py-4 font-semibold text-small transition hover:-translate-y-1 hover:shadow-card">
+                                <svg class="text-acento" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="12" x="2" y="6" rx="2" /><circle cx="12" cy="12" r="2" /><path d="M6 12h.01M18 12h.01" /></svg>
+                                Retirar
+                            </a>
+                        </li>
+                        <li>
+                            <a href="./transfer.html" class="flex flex-col items-center gap-2 rounded-2xl bg-[#F7F3FA] px-2 py-4 font-semibold text-small transition hover:-translate-y-1 hover:shadow-card">
+                                <svg class="text-acento" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" /></svg>
+                                Enviar
+                            </a>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+
+            <section class="card rounded-[1.5rem]" aria-labelledby="favorites-title">
+                <h2 id="favorites-title" class="mb-4 flex items-center gap-2 text-h3 font-bold">
+                    <svg class="text-acento" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></svg>
+                    Tus favoritos
+                </h2>
+                <ul class="flex snap-x gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-4 sm:overflow-visible">
+                    <li class="shrink-0 snap-start">
+                        <a href="./card.html" class="group flex w-20 flex-col items-center gap-2 text-center sm:w-full">
+                            <span class="grid h-20 w-20 place-items-center rounded-2xl border border-[#E5D8EA] bg-[#F7F3FA] text-boton-secundario transition group-hover:border-acento group-hover:text-acento">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" /><path d="M12 6h.01" /><path d="M9 10v8" stroke="#E5007D" /></svg>
+                            </span>
+                            <span class="text-small font-semibold">Tarjeta</span>
+                        </a>
+                    </li>
+                    <li class="shrink-0 snap-start">
+                        <a href="./mattress.html" class="group flex w-20 flex-col items-center gap-2 text-center sm:w-full">
+                            <span class="grid h-20 w-20 place-items-center rounded-2xl border border-[#E5D8EA] bg-[#F7F3FA] text-boton-secundario transition group-hover:border-acento group-hover:text-acento">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" /><path d="M9 7h.01M15 7h.01M9 12h.01M15 12h.01M9 17h.01M15 17h.01" stroke="#E5007D" stroke-width="2.5" /></svg>
+                            </span>
+                            <span class="text-small font-semibold">Colchón</span>
+                        </a>
+                    </li>
+                    <li class="shrink-0 snap-start">
+                        <a href="./pockets.html" class="group flex w-20 flex-col items-center gap-2 text-center sm:w-full">
+                            <span class="grid h-20 w-20 place-items-center rounded-2xl border border-[#E5D8EA] bg-[#F7F3FA] text-boton-secundario transition group-hover:border-acento group-hover:text-acento">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2" /><rect width="16" height="14" x="4" y="8" rx="3" /><path d="M9 8a3 3 0 0 1 6 0" stroke="#E5007D" /></svg>
+                            </span>
+                            <span class="text-small font-semibold">Bolsillos</span>
+                        </a>
+                    </li>
+                    <li class="shrink-0 snap-start">
+                        <a href="./goals.html" class="group flex w-20 flex-col items-center gap-2 text-center sm:w-full">
+                            <span class="grid h-20 w-20 place-items-center rounded-2xl border border-[#E5D8EA] bg-[#F7F3FA] text-boton-secundario transition group-hover:border-acento group-hover:text-acento">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z" /><path d="M2 9v1c0 1.1.9 2 2 2h1" /><path d="M16 11h.01" stroke="#E5007D" stroke-width="2.5" /></svg>
+                            </span>
+                            <span class="text-small font-semibold">Metas</span>
+                        </a>
+                    </li>
+                </ul>
+            </section>
+
+            <section aria-labelledby="accounts-title" aria-live="polite">
+                <div class="mb-3 flex items-center justify-between gap-4 px-2">
+                    <h2 id="accounts-title" class="text-h3 font-bold">Tus cuentas</h2>
+                    <a href="./accounts.html" class="whitespace-nowrap text-small font-bold text-acento hover:underline">Ver todas →</a>
+                </div>
+
+                <div id="accounts-loading" class="flex gap-4" hidden>
+                    <div class="card h-32 w-64 shrink-0 animate-pulse"></div>
+                    <div class="card h-32 w-64 shrink-0 animate-pulse"></div>
+                </div>
+
+                <div id="accounts-empty" class="card rounded-[1.5rem] text-center" hidden>
+                    <p class="font-bold">Aún no tienes cuentas.</p>
+                    <p class="mb-4 text-small text-texto-secundario">Abre tu primera cuenta para empezar.</p>
+                    <a href="./accounts.html" class="btn btn-primary">Abrir cuenta</a>
+                </div>
+
+                <div id="accounts-error" class="card rounded-[1.5rem] text-center" role="alert" hidden>
+                    <p class="font-bold text-error">No pudimos cargar tus cuentas.</p>
+                    <p class="mb-4 text-small text-texto-secundario">Revisa tu conexión e inténtalo de nuevo.</p>
+                    <button type="button" id="accounts-retry" class="btn btn-outline">Reintentar</button>
+                </div>
+
+                <ul id="accounts-list" class="flex snap-x gap-4 overflow-x-auto px-1 pb-2"></ul>
+
+                <template id="account-card-template">
+                    <li class="card flex w-64 shrink-0 snap-start flex-col gap-2 rounded-[1.5rem] border-l-4 border-l-acento">
+                        <div class="flex items-center justify-between gap-2">
+                            <span data-field="type" class="font-bold">Ahorros</span>
+                            <span data-field="status" class="badge badge-success">Activa</span>
+                        </div>
+                        <span data-field="number" class="text-small text-texto-secundario">**** 0000</span>
+                        <span data-field="balance" class="text-h3 font-extrabold">$ 0</span>
+                    </li>
+                </template>
+            </section>
+
+            <section class="card rounded-[1.5rem]" aria-labelledby="movements-title" aria-live="polite">
+                <div class="mb-2 flex items-center justify-between gap-4">
+                    <h2 id="movements-title" class="text-h3 font-bold">Últimos movimientos</h2>
+                    <a href="./history.html" class="whitespace-nowrap text-small font-bold text-acento hover:underline">Ver todos →</a>
+                </div>
+
+                <div id="movements-loading" class="flex flex-col gap-3 py-2" hidden>
+                    <div class="h-14 animate-pulse rounded-2xl bg-fondo"></div>
+                    <div class="h-14 animate-pulse rounded-2xl bg-fondo"></div>
+                    <div class="h-14 animate-pulse rounded-2xl bg-fondo"></div>
+                </div>
+
+                <p id="movements-empty" class="py-6 text-center text-texto-secundario" hidden>
+                    Todavía no tienes movimientos.
+                </p>
+
+                <div id="movements-error" class="py-6 text-center" role="alert" hidden>
+                    <p class="mb-4 font-bold text-error">No pudimos cargar tus movimientos.</p>
+                    <button type="button" id="movements-retry" class="btn btn-outline">Reintentar</button>
+                </div>
+
+                <ul id="movements-list" class="flex flex-col gap-3"></ul>
+
+                <template id="movement-item-template">
+                    <li class="flex items-center gap-4 rounded-2xl border border-[#F0E8F5] bg-[#FBF9FC] p-3">
+                        <span data-field="icon" class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#FCE4F1] text-acento" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
+                        </span>
+                        <div class="flex min-w-0 flex-1 flex-col">
+                            <span data-field="description" class="truncate font-bold">Descripción</span>
+                            <span data-field="date" class="text-caption text-texto-secundario">01 ene 2026</span>
+                        </div>
+                        <span data-field="amount" class="whitespace-nowrap font-extrabold text-success">+ $ 0</span>
+                    </li>
+                </template>
+            </section>
+
+            <footer class="auth-footer py-2">
+                <p>Nequi Deep | Proyecto académico 2026</p>
+            </footer>
+        </main>
+    </div>
+
+    <nav class="fixed inset-x-0 bottom-0 rounded-t-[1.5rem] bg-white shadow-elevated lg:hidden" aria-label="Navegación principal">
+        <ul class="flex items-center justify-around px-4 py-3 text-caption font-semibold">
+            <li>
+                <a href="./dashboard.html" aria-current="page" class="flex flex-col items-center gap-1 text-acento">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
+                    Inicio
+                </a>
+            </li>
+            <li>
+                <a href="./history.html" class="flex flex-col items-center gap-1 text-texto-secundario hover:text-acento">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4" /><path d="M4 7h16" /><path d="m16 21 4-4-4-4" /><path d="M20 17H4" /></svg>
+                    Movimientos
+                </a>
+            </li>
+            <li>
+                <a href="./profile.html" class="flex flex-col items-center gap-1 text-texto-secundario hover:text-acento">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                    Perfil
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+</body>
+
+</html>
