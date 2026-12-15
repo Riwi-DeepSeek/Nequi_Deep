@@ -7,8 +7,12 @@
     --font-sans: "Nunito Sans", sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
       "Courier New", monospace;
+    --color-white: #fff;
     --spacing: 0.25rem;
-    --container-xl: 36rem;
+    --container-sm: 24rem;
+    --container-lg: 32rem;
+    --container-2xl: 42rem;
+    --container-7xl: 80rem;
     --text-base: 1rem;
     --text-base--line-height: calc(1.5 / 1);
     --text-lg: 1.125rem;
@@ -17,10 +21,11 @@
     --text-2xl--line-height: calc(2 / 1.5);
     --text-3xl: 1.875rem;
     --text-3xl--line-height: calc(2.25 / 1.875);
+    --text-4xl: 2.25rem;
+    --text-4xl--line-height: calc(2.5 / 2.25);
     --font-weight-semibold: 600;
-    --font-weight-bold: 700;
     --font-weight-extrabold: 800;
-    --radius-lg: 0.5rem;
+    --radius-3xl: 1.5rem;
     --default-font-family: var(--font-sans);
     --default-mono-font-family: var(--font-mono);
     --color-fondo: #EDE8F2;
@@ -215,6 +220,9 @@
   .mx-auto {
     margin-inline: auto;
   }
+  .my-8 {
+    margin-block: calc(var(--spacing) * 8);
+  }
   .mt-6 {
     margin-top: calc(var(--spacing) * 6);
   }
@@ -226,6 +234,9 @@
   }
   .mb-6 {
     margin-bottom: calc(var(--spacing) * 6);
+  }
+  .mb-8 {
+    margin-bottom: calc(var(--spacing) * 8);
   }
   .flex {
     display: flex;
@@ -242,8 +253,17 @@
   .w-full {
     width: 100%;
   }
-  .max-w-xl {
-    max-width: var(--container-xl);
+  .max-w-2xl {
+    max-width: var(--container-2xl);
+  }
+  .max-w-7xl {
+    max-width: var(--container-7xl);
+  }
+  .max-w-lg {
+    max-width: var(--container-lg);
+  }
+  .max-w-sm {
+    max-width: var(--container-sm);
   }
   .min-w-0 {
     min-width: 0px;
@@ -272,15 +292,20 @@
   .gap-6 {
     gap: calc(var(--spacing) * 6);
   }
-  .rounded-lg {
-    border-radius: var(--radius-lg);
+  .overflow-hidden {
+    overflow: hidden;
   }
-  .border {
-    border-style: var(--tw-border-style);
-    border-width: 1px;
+  .rounded-3xl {
+    border-radius: var(--radius-3xl);
   }
-  .p-3 {
-    padding: calc(var(--spacing) * 3);
+  .bg-boton-secundario {
+    background-color: var(--color-boton-secundario);
+  }
+  .bg-fondo {
+    background-color: var(--color-fondo);
+  }
+  .object-contain {
+    object-fit: contain;
   }
   .p-4 {
     padding: calc(var(--spacing) * 4);
@@ -288,12 +313,22 @@
   .p-6 {
     padding: calc(var(--spacing) * 6);
   }
+  .px-4 {
+    padding-inline: calc(var(--spacing) * 4);
+  }
+  .py-8 {
+    padding-block: calc(var(--spacing) * 8);
+  }
   .text-center {
     text-align: center;
   }
   .text-2xl {
     font-size: var(--text-2xl);
     line-height: var(--tw-leading, var(--text-2xl--line-height));
+  }
+  .text-3xl {
+    font-size: var(--text-3xl);
+    line-height: var(--tw-leading, var(--text-3xl--line-height));
   }
   .text-base {
     font-size: var(--text-base);
@@ -307,10 +342,6 @@
     font-size: var(--text-lg);
     line-height: var(--tw-leading, var(--text-lg--line-height));
   }
-  .font-bold {
-    --tw-font-weight: var(--font-weight-bold);
-    font-weight: var(--font-weight-bold);
-  }
   .font-extrabold {
     --tw-font-weight: var(--font-weight-extrabold);
     font-weight: var(--font-weight-extrabold);
@@ -319,8 +350,18 @@
     --tw-font-weight: var(--font-weight-semibold);
     font-weight: var(--font-weight-semibold);
   }
+  .text-acento {
+    color: var(--color-acento);
+  }
   .text-texto-secundario {
     color: var(--color-texto-secundario);
+  }
+  .text-white {
+    color: var(--color-white);
+  }
+  .shadow-xl {
+    --tw-shadow: 0 20px 25px -5px var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 8px 10px -6px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   @media (hover: hover) {
     .hover\:underline:hover {
@@ -328,28 +369,48 @@
     }
   }
   @media (width >= 40rem) {
-    .sm\:p-6 {
-      padding: calc(var(--spacing) * 6);
+    .sm\:col-span-2 {
+      grid-column: span 2 / span 2;
+    }
+    .sm\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .sm\:p-8 {
+      padding: calc(var(--spacing) * 8);
+    }
+    .sm\:p-10 {
+      padding: calc(var(--spacing) * 10);
+    }
+    .sm\:px-6 {
+      padding-inline: calc(var(--spacing) * 6);
+    }
+    .sm\:text-3xl {
+      font-size: var(--text-3xl);
+      line-height: var(--tw-leading, var(--text-3xl--line-height));
+    }
+    .sm\:text-4xl {
+      font-size: var(--text-4xl);
+      line-height: var(--tw-leading, var(--text-4xl--line-height));
+    }
+    .sm\:text-lg {
+      font-size: var(--text-lg);
+      line-height: var(--tw-leading, var(--text-lg--line-height));
     }
   }
   @media (width >= 48rem) {
     .md\:grid-cols-2 {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .md\:p-10 {
-      padding: calc(var(--spacing) * 10);
-    }
-    .md\:text-3xl {
-      font-size: var(--text-3xl);
-      line-height: var(--tw-leading, var(--text-3xl--line-height));
-    }
   }
   @media (width >= 64rem) {
-    .lg\:grid-cols-2 {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .lg\:p-12 {
+      padding: calc(var(--spacing) * 12);
     }
-    .lg\:p-10 {
-      padding: calc(var(--spacing) * 10);
+    .lg\:px-8 {
+      padding-inline: calc(var(--spacing) * 8);
+    }
+    .lg\:text-left {
+      text-align: left;
     }
   }
 }
@@ -581,7 +642,7 @@
     background-color: #E5F0FC;
     color: var(--color-info);
   }
-  .login-page {
+  .auth-page {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -591,7 +652,9 @@
     padding: 2rem;
     background-color: var(--color-fondo);
   }
-  .login-container {
+  .auth-container {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
     max-width: 1400px;
     min-height: 680px;
@@ -600,7 +663,7 @@
     background-color: var(--color-superficie);
     box-shadow: var(--shadow-elevated);
   }
-  .login-presentation {
+  .auth-presentation {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -608,119 +671,193 @@
     background: linear-gradient(145deg, #260027, #3B0647);
     color: white;
   }
-  .login-brand h1 {
+  .auth-brand h1 {
     font-size: 1.75rem;
     font-weight: 800;
   }
-  .login-brand p {
-    margin-top: .25rem;
-    color: #E5D8EA;
+  .auth-brand h1 span {
+    color: var(--color-acento);
   }
-  .login-message {
+  .auth-message {
     margin-top: 2rem;
   }
-  .login-message h2 {
+  .auth-message h2 {
     max-width: 500px;
     font-size: clamp(2rem, 4vw, 3.5rem);
     line-height: 1.1;
     font-weight: 800;
   }
-  .login-message p {
+  .auth-message p {
     margin-top: 1rem;
     font-size: 1.125rem;
     color: #E5D8EA;
   }
-  .login-illustration {
+  .auth-illustration {
     display: flex;
     justify-content: center;
     align-items: center;
     flex: 1;
     min-height: 260px;
   }
-  .login-illustration img {
+  .auth-illustration img {
     display: block;
     width: 100%;
     max-width: 440px;
     max-height: 360px;
     object-fit: contain;
   }
-  .login-content {
+  .auth-content {
     display: flex;
     justify-content: center;
     align-items: center;
     padding: 2rem;
     background-color: #F7F3FA;
   }
-  .login-card {
+  .auth-card {
     width: 100%;
-    max-width: 480px;
     padding: 2.5rem;
+    background-color: var(--color-superficie);
+    border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
   }
-  .login-register a {
-    color: var(--color-acento);
+  .login-card {
+    max-width: 480px;
   }
-  .login-footer {
+  .register-card {
+    max-width: 640px;
+  }
+  .auth-footer {
     color: var(--color-texto-secundario);
     text-align: center;
     font-size: var(--text-small);
   }
-  .login-brand h1 span {
-    color: var(--color-acento);
-  }
   @media (max-width: 767px) {
-    .login-page {
+    .auth-page {
       padding: 1rem;
       gap: 1rem;
     }
-    .login-container {
+    .auth-container {
+      grid-template-columns: 1fr;
       min-height: auto;
       border-radius: 1.5rem;
     }
-    .login-presentation {
+    .auth-presentation {
       padding: 1.5rem;
       gap: 1.5rem;
     }
-    .login-brand h1 {
+    .auth-brand h1 {
       font-size: 1.5rem;
     }
-    .login-message {
+    .auth-message {
       margin-top: 0;
     }
-    .login-message h2 {
+    .auth-message h2 {
       font-size: 2rem;
     }
-    .login-message p {
+    .auth-message p {
       font-size: 1rem;
     }
-    .login-illustration {
+    .auth-illustration {
       min-height: 180px;
     }
-    .login-illustration img {
+    .auth-illustration img {
       max-height: 220px;
     }
-    .login-content {
+    .auth-content {
       padding: 1rem;
     }
-    .login-card {
+    .auth-card {
       padding: 1.5rem;
     }
   }
-}
-@property --tw-border-style {
-  syntax: "*";
-  inherits: false;
-  initial-value: solid;
 }
 @property --tw-font-weight {
   syntax: "*";
   inherits: false;
 }
+@property --tw-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-shadow-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-inset-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-inset-shadow-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-inset-shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@property --tw-ring-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-ring-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-inset-ring-color {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-inset-ring-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+@property --tw-ring-inset {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-ring-offset-width {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --tw-ring-offset-color {
+  syntax: "*";
+  inherits: false;
+  initial-value: #fff;
+}
+@property --tw-ring-offset-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
 @layer properties {
   @supports ((-webkit-hyphens: none) and (not (margin-trim: block))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
     *, ::before, ::after, ::backdrop {
-      --tw-border-style: solid;
       --tw-font-weight: initial;
+      --tw-shadow: 0 0 #0000;
+      --tw-shadow-color: initial;
+      --tw-shadow-alpha: 100%;
+      --tw-inset-shadow: 0 0 #0000;
+      --tw-inset-shadow-color: initial;
+      --tw-inset-shadow-alpha: 100%;
+      --tw-ring-color: initial;
+      --tw-ring-shadow: 0 0 #0000;
+      --tw-inset-ring-color: initial;
+      --tw-inset-ring-shadow: 0 0 #0000;
+      --tw-ring-inset: initial;
+      --tw-ring-offset-width: 0px;
+      --tw-ring-offset-color: #fff;
+      --tw-ring-offset-shadow: 0 0 #0000;
     }
   }
 }
