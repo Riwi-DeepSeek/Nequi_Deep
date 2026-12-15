@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="../css/output.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <title>Nequi Deep | Mi perfil</title>
+</head>
+
+<body class="bg-gray-100 min-h-screen flex flex-col">
+
+    <!-- ENCABEZADO -->
+
+    <header class="bg-white border-b p-4 md:p-6">
+
+        <h1 class="text-xl md:text-2xl font-bold">
+            Nequi Deep
+        </h1>
+
+    </header>
+
+
+    <!-- CONTENIDO PRINCIPAL -->
+
+    <main class="w-full min-w-0 max-w-4xl mx-auto flex-1 p-4 sm:p-6 lg:p-8">
+
+        <!-- Regresar a mis cuentas -->
+
+        <a href="./accounts.html"
+           class="inline-block mb-6 text-sm md:text-base font-semibold hover:underline">
+
+            ← Volver a mis cuentas
+
+        </a>
+
+
+        <!-- Título -->
+
+        <h2 class="text-2xl md:text-3xl font-bold mb-2">
+            Mi perfil
+        </h2>
+
+        <p class="text-sm md:text-base text-gray-600 mb-6">
+            Consulta y administra tu información personal.
+        </p>
+
+
+        <!-- Estado de carga -->
+
+        <p id="profile-loading"
+           class="text-center p-4"
+           role="status"
+           hidden>
+
+            Cargando información...
+
+        </p>
+
+
+        <!-- Estado de error -->
+
+        <p id="profile-error"
+           class="text-center text-red-700 p-4"
+           role="alert"
+           hidden>
+
+            No se pudo cargar el perfil.
+
+        </p>
+
+
+        <!-- CONTENEDOR DEL PERFIL -->
+
+        <div id="profile-content" class="w-full min-w-0" hidden>
+
+
+            <!-- PRESENTACIÓN DEL USUARIO -->
+
+            <section class="w-full min-w-0 bg-white rounded-2xl border p-4 sm:p-6 lg:p-8 mb-6">
+
+                <div class="flex flex-col sm:flex-row items-center gap-3 md:gap-5">
+
+
+                    <!-- Inicial del usuario -->
+
+                    <div id="profile-initial"
+                         class="w-16 h-16 md:w-20 md:h-20 rounded-full
+                                bg-purple-100 flex items-center justify-center
+                                text-purple-950 text-2xl md:text-3xl
+                                font-bold shrink-0"
+                         aria-hidden="true">
+
+                        U
+
+                    </div>
+
+
+                    <!-- Nombre y correo -->
+
+                    <div class="w-full min-w-0 text-center sm:text-left">
+
+                        <h3 id="profile-name"
+                            class="text-xl md:text-2xl font-bold break-words">
+                        </h3>
+
+                        <p id="profile-email"
+                           class="text-sm md:text-base text-gray-500 break-all">
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- INFORMACIÓN PERSONAL -->
+
+            <section class="w-full min-w-0 bg-white rounded-2xl
+                            border p-4 sm:p-6 lg:p-8 mb-6">
+
+                <h3 class="text-lg md:text-xl font-semibold mb-5">
+
+                    Información personal
+
+                </h3>
+
+
+                <!-- Formulario de información personal -->
+
+                <form id="profile-form" method="post">
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+
+
+                        <!-- Nombre completo -->
+
+                        <div class="flex flex-col gap-2 min-w-0">
+
+                            <label for="name"
+                                   class="text-sm md:text-base font-medium">
+
+                                Nombre completo
+
+                            </label>
+
+                            <input type="text"
+                                   id="name"
+                                   name="name"
+                                   autocomplete="name"
+                                   class="w-full min-w-0 border rounded-xl p-3 text-base"
+                                   readonly>
+
+                        </div>
+
+
+                        <!-- Documento de identidad -->
+
+                        <div class="flex flex-col gap-2 min-w-0">
+
+                            <label for="document"
+                                   class="text-sm md:text-base font-medium">
+
+                                Documento de identidad
+
+                            </label>
+
+                            <input type="text"
+                                   id="document"
+                                   name="document"
+                                   class="w-full min-w-0 border rounded-xl
+                                          p-3 text-base bg-gray-100"
+                                   readonly>
+
+                            <p class="text-xs text-gray-500">
+
+                                Este dato no se puede modificar.
+
+                            </p>
+
+                        </div>
+
+
+                        <!-- Fecha de nacimiento -->
+
+                        <div class="flex flex-col gap-2 min-w-0">
+
+                            <label for="birthDate"
+                                   class="text-sm md:text-base font-medium">
+
+                                Fecha de nacimiento
+
+                            </label>
+
+                            <input type="date"
+                                   id="birthDate"
+                                   name="birthDate"
+                                   class="w-full min-w-0 border rounded-xl
+                                          p-3 text-base bg-gray-100"
+                                   readonly>
+
+                        </div>
+
+
+                        <!-- Número de celular -->
+
+                        <div class="flex flex-col gap-2 min-w-0">
+
+                            <label for="phone"
+                                   class="text-sm md:text-base font-medium">
+
+                                Número de celular
+
+                            </label>
+
+                            <input type="tel"
+                                   id="phone"
+                                   name="phone"
+                                   autocomplete="tel"
+                                   class="w-full min-w-0 border rounded-xl p-3 text-base"
+                                   readonly>
+
+                        </div>
+
+
+                        <!-- Correo electrónico -->
+
+                        <div class="flex flex-col gap-2 min-w-0 md:col-span-2">
+
+                            <label for="email"
+                                   class="text-sm md:text-base font-medium">
+
+                                Correo electrónico
+
+                            </label>
+
+                            <input type="email"
+                                   id="email"
+                                   name="email"
+                                   autocomplete="email"
+                                   class="w-full min-w-0 border rounded-xl p-3 text-base"
+                                   readonly>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Botón guardar cambios -->
+
+                    <button type="submit"
+                            id="save-profile-button"
+                            class="w-full sm:w-auto mt-6
+                                   bg-purple-950 text-white
+                                   rounded-xl px-6 py-3
+                                   text-sm md:text-base font-semibold
+                                   hover:bg-purple-800
+                                   disabled:opacity-50
+                                   disabled:cursor-not-allowed"
+                            disabled>
+
+                        Guardar cambios
+
+                    </button>
+
+                </form>
+
+            </section>
+
+
+            <!-- SEGURIDAD -->
+
+            <section class="w-full min-w-0 bg-white rounded-2xl
+                            border p-4 sm:p-6 lg:p-8">
+
+                <h3 class="text-lg md:text-xl font-semibold mb-2">
+
+                    Seguridad
+
+                </h3>
+
+                <p class="text-sm md:text-base text-gray-500 mb-5">
+
+                    Actualiza la contraseña de tu cuenta.
+
+                </p>
+
+
+                <!-- Formulario de cambio de contraseña -->
+
+                <form id="password-form"
+                      method="post"
+                      class="flex flex-col gap-4 md:gap-6">
+
+
+                    <!-- Contraseña actual -->
+
+                    <div class="flex flex-col gap-2 min-w-0">
+
+                        <label for="currentPassword"
+                               class="text-sm md:text-base font-medium">
+
+                            Contraseña actual
+
+                        </label>
+
+                        <input type="password"
+                               id="currentPassword"
+                               name="currentPassword"
+                               placeholder="Ingresa tu contraseña actual"
+                               autocomplete="current-password"
+                               class="w-full min-w-0 border rounded-xl p-3 text-base"
+                               required>
+
+                    </div>
+
+
+                    <!-- Nueva contraseña -->
+
+                    <div class="flex flex-col gap-2 min-w-0">
+
+                        <label for="newPassword"
+                               class="text-sm md:text-base font-medium">
+
+                            Nueva contraseña
+
+                        </label>
+
+                        <input type="password"
+                               id="newPassword"
+                               name="newPassword"
+                               placeholder="Ingresa tu nueva contraseña"
+                               autocomplete="new-password"
+                               class="w-full min-w-0 border rounded-xl p-3 text-base"
+                               required>
+
+                    </div>
+
+
+                    <!-- Confirmar nueva contraseña -->
+
+                    <div class="flex flex-col gap-2 min-w-0">
+
+                        <label for="confirmPassword"
+                               class="text-sm md:text-base font-medium">
+
+                            Confirmar nueva contraseña
+
+                        </label>
+
+                        <input type="password"
+                               id="confirmPassword"
+                               name="confirmPassword"
+                               placeholder="Repite tu nueva contraseña"
+                               autocomplete="new-password"
+                               class="w-full min-w-0 border rounded-xl p-3 text-base"
+                               required>
+
+                    </div>
+
+                    <p id="password-feedback"
+                     class="text-sm text-red-600"
+                      role="status"
+                     hidden>
+                    </p>
+
+                    <p class="text-sm text-gray-500">
+                    La funcionalidad de cambio de contraseña
+                    estará disponible cuando se conecte el servicio.
+                    </p>
+                    <!-- Botón cambiar contraseña -->
+
+                    <button type="submit"
+                            id="change-password-button"
+                            class="w-full sm:w-auto sm:self-start
+                                   bg-purple-950 text-white
+                                   rounded-xl px-6 py-3
+                                   text-sm md:text-base font-semibold
+                                   hover:bg-purple-800
+                                   disabled:opacity-50
+                                   disabled:cursor-not-allowed"
+                            disabled>
+
+                        Cambiar contraseña
+
+                    </button>
+
+                </form>
+
+            </section>
+
+        </div>
+
+    </main>
+
+
+    <!-- PIE DE PÁGINA -->
+
+    <footer class="text-center p-4 text-xs md:text-sm text-gray-500">
+
+        <p>Nequi Deep | Proyecto académico 2026</p>
+
+    </footer>
+
+
+    <!-- CONEXIÓN CON JAVASCRIPT -->
+
+    <script type="module" src="../js/pages/profile.js"></script>
+
+</body>
+
+</html>
