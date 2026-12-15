@@ -114,11 +114,44 @@ Ejemplo:
 }
 ```
 
+### 2.4 `goals`
+
+Metas de ahorro. El dinero de una meta sale del saldo de una cuenta y solo vuelve a ella cuando la meta se borra: no hay retiros parciales.
+
+| Campo | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `id` | number | auto | Identificador de la meta |
+| `userId` | number | sí | Dueño de la meta. Referencia a `users.id` |
+| `accountId` | number | sí | Cuenta con la que se creó. Al borrar la meta, el dinero vuelve aquí. Referencia a `accounts.id` |
+| `name` | string | sí | Nombre de la meta, máximo 40 caracteres |
+| `amount` | number | sí | Dinero guardado. Empieza en el monto inicial (puede ser `0`) y solo aumenta |
+| `endDate` | string o null | sí | Fecha de fin `YYYY-MM-DD`, opcional (`null` si no tiene). No puede ser anterior al día en que se crea |
+| `createdAt` | string | sí | Fecha de creación en ISO 8601 UTC |
+
+Ejemplo:
+
+```json
+{
+  "id": 1,
+  "userId": 1,
+  "accountId": 1,
+  "name": "Viaje a Cartagena",
+  "amount": 300000,
+  "endDate": "2027-06-30",
+  "createdAt": "2026-12-15T21:00:00Z"
+}
+```
+
+Cada vez que entra dinero a una meta se registra un `withdrawal` en la cuenta de origen con la descripción `Ahorro en meta: <nombre>`. Al borrarla se registra un `deposit` con `Devolución de meta: <nombre>`. Así el historial cuadra con el saldo sin crear tipos nuevos.
+
 ## 3. Relaciones
 
 ```
 users (1) ──── (N) accounts (1) ──── (N) transactions
         users.id = accounts.userId      accounts.id = transactions.accountId
+
+users (1) ──── (N) goals (N) ──── (1) accounts
+        users.id = goals.userId         accounts.id = goals.accountId
 ```
 
 - Un usuario puede tener 0 o más cuentas. Hay un usuario de prueba sin cuentas.
@@ -159,6 +192,16 @@ La URL base es `API_URL` (por defecto `http://localhost:3000`).
 | `getLatestTransactions(accountIds, limit = 5)` | `GET /transactions?accountId=1&accountId=2&_sort=date&_order=desc&_limit=5` | Los últimos movimientos de varias cuentas |
 | `getTransactionsPage({ accountIds, type, from, to, page, limit })` | `GET /transactions?accountId=...&type=...&date_gte=...&date_lte=...&_sort=date&_order=desc&_page=...&_limit=...` | `{ transactions, total, page, limit }` |
 | `createTransaction(transaction)` | `POST /transactions` | Movimiento creado, con su `id` |
+
+### Metas
+
+| Función | Método y ruta | Devuelve |
+|---|---|---|
+| `getGoalsByUser(userId)` | `GET /goals?userId=...&_sort=createdAt&_order=desc` | Lista de metas, de la más nueva a la más antigua |
+| `getGoalById(id)` | `GET /goals/:id` | Meta, o error 404 |
+| `createGoal(goal)` | `POST /goals` | Meta creada, con su `id` |
+| `updateGoal(id, changes)` | `PATCH /goals/:id` | Meta actualizada |
+| `deleteGoal(id)` | `DELETE /goals/:id` | Objeto vacío |
 
 Notas de `getTransactionsPage`:
 
@@ -226,6 +269,13 @@ Una transferencia son varias peticiones y cualquiera puede fallar. Orden propues
 3. `createTransaction` del `transfer_sent` y del `transfer_received`.
 
 Cómo se maneja exactamente cada fallo queda documentado en el README por quien implemente M4.
+
+**Metas** (lógica en `js/services/goalService.js`)
+
+- Crear: nombre obligatorio, fecha de fin opcional (hoy o después), monto inicial entero ≥ 0 y una cuenta propia `active` con saldo suficiente.
+- Agregar dinero: monto entero > 0 desde una cuenta propia `active` con saldo suficiente. No existe la operación de sacar dinero.
+- Borrar: el `amount` completo vuelve a `accountId` (que debe estar `active`) y luego se borra la meta.
+- Como JSON Server no es atómico, primero se mueve el saldo de la cuenta y luego se escribe la meta; si lo segundo falla, se revierte el saldo.
 
 ## 7. Comportamientos de JSON Server 0.17.4 a tener en cuenta
 
