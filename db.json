@@ -54,6 +54,37 @@
       "role": "user",
       "createdAt": "2026-12-14T16:28:17.955Z",
       "id": "6BZcD-Qik4A"
+      "name": "645asd",
+      "document": "asdas",
+      "birthDate": "2002-01-29",
+      "phone": "15653",
+      "email": "lakdskus@gmaim.com",
+      "password": "123456",
+      "role": "client",
+      "createdAt": "2026-12-14T22:54:47.795Z",
+      "id": 5
+    },
+    {
+      "name": "Juan Orozco",
+      "document": "1023374932",
+      "birthDate": "2007-10-02",
+      "phone": "3209769383",
+      "email": "juanesgomez1002@gmail.com",
+      "password": "123456",
+      "role": "client",
+      "createdAt": "2026-12-14T22:56:40.962Z",
+      "id": 6
+    },
+    {
+      "name": "antonio p",
+      "document": "10233749322",
+      "birthDate": "2007-10-02",
+      "phone": "32097693832",
+      "email": "juanesgo2mez1002@gmail.com",
+      "password": "1",
+      "role": "client",
+      "createdAt": "2026-12-14T22:59:49.379Z",
+      "id": 7
     }
   ],
   "accounts": [
