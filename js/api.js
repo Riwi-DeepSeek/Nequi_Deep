@@ -136,7 +136,9 @@ export function getTransactionsByAccount(accountId) {
   );
 }
 
-export function getLatestTransactions(accountIds, limit = 5) {
+export async function getLatestTransactions(accountIds, limit = 5) {
+  if (accountIds.length === 0) return [];
+
   const params = new URLSearchParams();
   accountIds.forEach((id) => params.append("accountId", id));
   params.set("_sort", "date");
@@ -156,6 +158,10 @@ export async function getTransactionsPage({
   page = 1,
   limit = ITEMS_PER_PAGE,
 }) {
+  if (accountIds.length === 0) {
+    return { transactions: [], total: 0, page, limit };
+  }
+
   const params = new URLSearchParams();
   accountIds.forEach((id) => params.append("accountId", id));
   if (type) params.set("type", type);
