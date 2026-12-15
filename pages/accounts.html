@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../css/output.css">
+    <title>Nequi Deep | Mis cuentas</title>
+</head>
+
+<body class="bg-gray-100 min-h-screen flex flex-col">
+
+    <!-- Encabezado -->
+
+    <header class="bg-white border-b p-4 md:p-6">
+
+        <h1 class="text-xl md:text-2xl font-bold">
+            Nequi Deep
+        </h1>
+
+    </header>
+
+    <!-- Contenido principal -->
+
+    <main class="w-full max-w-6xl mx-auto flex-1 p-4 sm:p-6 lg:p-8">
+
+        <section>
+
+            <h2 class="text-2xl md:text-3xl font-bold mb-2">
+                Mis cuentas
+            </h2>
+
+            <p class="text-sm md:text-base text-gray-600 mb-6">
+                Consulta y administra tus cuentas bancarias.
+            </p>
+
+            <!-- Contenedor de cuentas -->
+
+            <div id="accounts-list"
+                 class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:justify-end mb-6">
+
+                <a href="./account-create.html">
+
+                + Nueva cuenta
+
+                </a>
+
+            </div>
+
+            <!-- Componente reutilizable -->
+
+            <template id="account-template">
+
+                <article class="w-full min-w-0 bg-white rounded-2xl border shadow-sm p-4 md:p-5">
+
+                    <!-- Tipo y estado -->
+
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+
+                        <h3 class="account-type text-base md:text-lg font-semibold"></h3>
+
+                        <span class="account-status rounded-full px-3 py-1 text-xs md:text-sm"></span>
+
+                    </div>
+
+                    <!-- Número de cuenta -->
+
+                    <p class="text-sm text-gray-500 mt-4">
+                        Número de cuenta
+                    </p>
+
+                    <p class="account-number font-medium break-all"></p>
+
+                    <!-- Saldo -->
+
+                    <p class="text-sm text-gray-500 mt-5">
+                        Saldo de la cuenta
+                    </p>
+
+                    <p class="account-balance text-2xl md:text-3xl font-bold break-words"></p>
+
+                    <!-- Botón de detalle -->
+
+                    <a class="account-link block w-full text-center border rounded-lg p-3 mt-5 font-semibold hover:bg-gray-100">
+
+                        Ver detalle
+
+                    </a>
+
+                </article>
+
+            </template>
+
+            <!-- Estado de carga -->
+
+            <p id="accounts-loading"
+               class="text-center p-4"
+               role="status" hidden>
+
+                Cargando cuentas...
+
+            </p>
+
+            <!-- Estado vacío -->
+
+            <p id="accounts-empty"
+               class="text-center p-4 text-gray-600"
+               hidden>
+
+                Todavía no tienes cuentas registradas.
+
+            </p>
+
+            <!-- Estado de error -->
+
+            <p id="accounts-error"
+               class="text-center p-4 text-red-700"
+               role="alert" hidden>
+
+                No se pudieron cargar las cuentas.
+
+            </p>
+
+        </section>
+
+    </main>
+
+    <!-- Pie de página -->
+
+    <footer class="text-center p-4 text-xs md:text-sm text-gray-500">
+
+        <p>Nequi Deep | Proyecto académico 2026</p>
+
+    </footer>
+
+    <script type="module" src="../js/pages/accounts.js"></script>
+
+</body>
+
+</html>
