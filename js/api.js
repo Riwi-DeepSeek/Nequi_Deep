@@ -185,3 +185,41 @@ export function createTransaction(transaction) {
     errorMessage: "No se pudo registrar el movimiento.",
   });
 }
+
+/* ---------- Metas ---------- */
+
+export function getGoalsByUser(userId) {
+  return requestData(
+    `/goals?userId=${enc(userId)}&_sort=createdAt&_order=desc`,
+    { errorMessage: "No se pudieron cargar tus metas." }
+  );
+}
+
+export function getGoalById(id) {
+  return requestData(`/goals/${enc(id)}`, {
+    errorMessage: "No se pudo cargar la meta.",
+  });
+}
+
+export function createGoal(goal) {
+  return requestData("/goals", {
+    method: "POST",
+    body: goal,
+    errorMessage: "No se pudo crear la meta.",
+  });
+}
+
+export function updateGoal(id, changes) {
+  return requestData(`/goals/${enc(id)}`, {
+    method: "PATCH",
+    body: changes,
+    errorMessage: "No se pudo actualizar la meta.",
+  });
+}
+
+export function deleteGoal(id) {
+  return requestData(`/goals/${enc(id)}`, {
+    method: "DELETE",
+    errorMessage: "No se pudo borrar la meta.",
+  });
+}
