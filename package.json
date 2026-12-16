@@ -8,11 +8,13 @@
   },
   "scripts": {
     "start": "npm run api",
-    "api": "json-server --watch db.json --port 3000",
+    "api": "node server/api.cjs",
     "css": "tailwindcss -i ./css/input.css -o ./css/output.css --watch",
     "css:build": "tailwindcss -i ./css/input.css -o ./css/output.css",
-    "test": "bash tests/auth-crud.sh"
-  },
+    "test": "npm run test:auth && npm run test:operations",
+    "test:auth": "bash tests/auth-crud.sh",
+    "test:operations": "node --test tests/operations.test.cjs"
+},
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Riwi-DeepSeek/Nequi_Deep.git"
