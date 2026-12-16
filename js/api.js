@@ -69,6 +69,12 @@ export function getUserByDocument(document) {
   });
 }
 
+export function getUserByPhone(phone) {
+  return requestFirst(`/users?phone=${enc(phone)}`, {
+    errorMessage: "No se pudo consultar el número de celular.",
+  });
+}
+
 export function getUserByCredentials(email, password) {
   return requestFirst(`/users?email=${enc(email)}&password=${enc(password)}`, {
     errorMessage: "No se pudo iniciar sesión.",
