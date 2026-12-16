@@ -49,25 +49,19 @@ function showAccounts(accounts) {
 
         // Estado de la cuenta
 
+        // Estado de la cuenta
+
         const status = card.querySelector(".account-status");
 
         if (account.status === "active") {
 
             status.textContent = "Activa";
-
-            status.classList.add(
-                "bg-green-100",
-                "text-green-800"
-            );
+            status.classList.add("badge-success");
 
         } else {
 
             status.textContent = "Bloqueada";
-
-            status.classList.add(
-                "bg-red-100",
-                "text-red-800"
-            );
+            status.classList.add("badge-error");
 
         }
 
