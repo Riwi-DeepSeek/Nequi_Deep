@@ -273,3 +273,41 @@ export function updateMattress(id, changes) {
     errorMessage: "No se pudo actualizar tu colchón.",
   });
 }
+
+/* ---------- Bolsillos ---------- */
+
+export function getPocketsByUser(userId) {
+  return requestData(
+    `/pockets?userId=${enc(userId)}&_sort=createdAt&_order=asc`,
+    { errorMessage: "No se pudieron cargar tus bolsillos." }
+  );
+}
+
+export function getPocketById(id) {
+  return requestData(`/pockets/${enc(id)}`, {
+    errorMessage: "No se pudo cargar el bolsillo.",
+  });
+}
+
+export function createPocket(pocket) {
+  return requestData("/pockets", {
+    method: "POST",
+    body: pocket,
+    errorMessage: "No se pudo crear el bolsillo.",
+  });
+}
+
+export function updatePocket(id, changes) {
+  return requestData(`/pockets/${enc(id)}`, {
+    method: "PATCH",
+    body: changes,
+    errorMessage: "No se pudo actualizar el bolsillo.",
+  });
+}
+
+export function deletePocket(id) {
+  return requestData(`/pockets/${enc(id)}`, {
+    method: "DELETE",
+    errorMessage: "No se pudo borrar el bolsillo.",
+  });
+}

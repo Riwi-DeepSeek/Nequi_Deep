@@ -144,6 +144,34 @@ Ejemplo:
 
 Cada vez que entra dinero a una meta se registra un `withdrawal` en la cuenta de origen con la descripción `Ahorro en meta: <nombre>`. Al borrarla se registra un `deposit` con `Devolución de meta: <nombre>`. Así el historial cuadra con el saldo sin crear tipos nuevos.
 
+### 2.5 `mattresses` (Colchón)
+
+Plata guardada aparte del saldo disponible. Cada usuario tiene **un solo** colchón; se crea en $0 la primera vez que guarda plata.
+
+| Campo | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `id` | number | auto | Identificador |
+| `userId` | number | sí | Dueño. Referencia a `users.id` |
+| `name` | string | sí | Siempre `"Colchón"` |
+| `amount` | number | sí | Plata guardada (entero ≥ 0) |
+| `createdAt` | string | sí | Fecha de creación en ISO 8601 UTC |
+
+Al meter plata se registra un `withdrawal` en la cuenta elegida con `Guardado en Colchón`; al sacarla, un `deposit` con `Sacado de Colchón`.
+
+### 2.6 `pockets` (Bolsillos)
+
+Separan la plata por temas. Máximo 5 por usuario.
+
+| Campo | Tipo | Obligatorio | Descripción |
+|---|---|---|---|
+| `id` | number | auto | Identificador |
+| `userId` | number | sí | Dueño. Referencia a `users.id` |
+| `name` | string | sí | Nombre, máximo 25 caracteres, sin repetirse entre los bolsillos del usuario |
+| `amount` | number | sí | Plata guardada (entero ≥ 0). Empieza en 0 |
+| `createdAt` | string | sí | Fecha de creación en ISO 8601 UTC |
+
+Al meter plata se registra un `withdrawal` con `Guardado en bolsillo: <nombre>`; al sacarla, un `deposit` con `Sacado del bolsillo: <nombre>`.
+
 ## 3. Relaciones
 
 ```
@@ -202,6 +230,16 @@ La URL base es `API_URL` (por defecto `http://localhost:3000`).
 | `createGoal(goal)` | `POST /goals` | Meta creada, con su `id` |
 | `updateGoal(id, changes)` | `PATCH /goals/:id` | Meta actualizada |
 | `deleteGoal(id)` | `DELETE /goals/:id` | Objeto vacío |
+
+### Colchón y bolsillos
+
+| Función | Método y ruta | Devuelve |
+|---|---|---|
+| `getMattressByUser(userId)` | `GET /mattresses?userId=...` | Colchón o `null` |
+| `createMattress(mattress)` / `updateMattress(id, changes)` | `POST /mattresses` / `PATCH /mattresses/:id` | Colchón |
+| `getPocketsByUser(userId)` | `GET /pockets?userId=...&_sort=createdAt&_order=asc` | Lista de bolsillos |
+| `getPocketById(id)` | `GET /pockets/:id` | Bolsillo, o error 404 |
+| `createPocket` / `updatePocket` / `deletePocket` | `POST` / `PATCH` / `DELETE /pockets` | Bolsillo (o vacío al borrar) |
 
 Notas de `getTransactionsPage`:
 
@@ -276,6 +314,12 @@ Cómo se maneja exactamente cada fallo queda documentado en el README por quien 
 - Agregar dinero: monto entero > 0 desde una cuenta propia `active` con saldo suficiente. No existe la operación de sacar dinero.
 - Borrar: el `amount` completo vuelve a `accountId` (que debe estar `active`) y luego se borra la meta.
 - Como JSON Server no es atómico, primero se mueve el saldo de la cuenta y luego se escribe la meta; si lo segundo falla, se revierte el saldo.
+
+**Colchón y bolsillos** (lógica en `js/services/mattressService.js`, `pocketService.js` y `moneyBox.js`)
+
+- Meter plata: entero > 0 desde una cuenta propia `active` con saldo suficiente. Primero se descuenta de la cuenta y luego se suma a la cajita; si lo segundo falla, se devuelve el saldo.
+- Sacar plata: entero > 0, máximo lo que hay guardado, hacia una cuenta propia `active`. Primero se resta de la cajita y luego se suma a la cuenta; si lo segundo falla, la cajita vuelve a como estaba.
+- Un bolsillo solo se puede borrar si está vacío.
 
 ## 7. Comportamientos de JSON Server 0.17.4 a tener en cuenta
 
