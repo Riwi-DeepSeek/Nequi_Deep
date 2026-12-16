@@ -26,6 +26,16 @@ async function request(path, { method = "GET", body, errorMessage } = {}) {
   }
 
   if (!response.ok) {
+  // Recuperar los errores específicos de operaciones
+    if (path === "/operations") {
+      const detail = await response.json().catch(() => null);
+
+      throw new ApiError(
+        detail?.message || "No se pudo completar la operación.",
+        response.status
+      );
+    }
+
     throw new ApiError(
       errorMessage || "Ocurrió un error al procesar la solicitud.",
       response.status
@@ -230,6 +240,15 @@ export function deleteGoal(id) {
   });
 }
 
+/* ---------- Operaciones financieras ---------- */
+
+// Realizar un depósito o retiro
+export function createOperation(data) {
+  return requestData("/operations", {
+    method: "POST",
+    body: data,
+  });
+}
 /* ---------- Colchón ---------- */
 
 // Cada usuario tiene como máximo un colchón, por eso se devuelve el primero o null
