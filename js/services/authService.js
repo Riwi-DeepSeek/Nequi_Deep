@@ -2,55 +2,99 @@ import {
     createUser,
     getUserByEmail,
     getUserByDocument,
+    getUserByPhone,
     getUserByCredentials,
 } from "../api.js";
-import { isAdult } from "../utils/validations.js";
+
+import {
+    normalizeName,
+    normalizeEmail,
+    validateRegistration,
+} from "../utils/validations.js";
 
 // Clave con la que guardamos la sesión en sessionStorage
 const SESSION_KEY = "user";
 
-// Página a la que se vuelve al cerrar sesión (ruta relativa a /pages)
+// Página a la que se vuelve al cerrar sesión (ruta relativa a /pages)  
 const LOGIN_PAGE = "./login.html";
-
-// Mensaje para menores de edad (criterio de aceptación de SCRUM-80)
-const UNDERAGE_MESSAGE =
-    "Debes ser mayor de edad para abrir tu cuenta en línea. Acércate a la oficina más cercana.";
 
 // Registrar usuario
 export async function register(userData) {
-    // Normalizar datos: el servicio no depende de que la página ya los limpie.
-    // El correo en minúsculas evita duplicados como "Ana@x.com" y "ana@x.com",
-    // y el documento sin espacios evita duplicados como " 123 " y "123".
-    const email = userData.email.trim().toLowerCase();
-    const document = String(userData.document).trim();
+    // Seleccionar exclusivamente los campos permitidos
+    const data = {
+        name: normalizeName(userData.name ?? ""),
+        document: String(userData.document ?? "").trim(),
+        birthDate: userData.birthDate ?? "",
+        phone: String(userData.phone ?? "").trim(),
+        email: normalizeEmail(userData.email ?? ""),
+        password: userData.password ?? "",
+    };
 
-    // Validar mayoría de edad exacta (día y mes), ver utils/validations.js
-    if (!isAdult(userData.birthDate)) {
-        throw new Error(UNDERAGE_MESSAGE);
+    // Validar nuevamente los datos desde el servicio
+    const errors = validateRegistration(data);
+
+    for (const [field, message] of Object.entries(errors)) {
+        if (message) {
+            const error = new Error(message);
+
+            error.field = field;
+
+            throw error;
+        }
     }
 
-    // Validar correo y documento duplicados (las dos consultas van a la vez)
-    const [userWithEmail, userWithDocument] = await Promise.all([
-        getUserByEmail(email),
-        getUserByDocument(document),
+    // Consultar simultáneamente los tres identificadores
+    const [
+        userWithEmail,
+        userWithDocument,
+        userWithPhone,
+    ] = await Promise.all([
+        getUserByEmail(data.email),
+        getUserByDocument(data.document),
+        getUserByPhone(data.phone),
     ]);
 
+    // Verificar correo duplicado
     if (userWithEmail) {
-        throw new Error("El correo ya está registrado.");
+        const error = new Error(
+            "El correo electrónico ya está registrado."
+        );
+
+        error.field = "email";
+
+        throw error;
     }
 
+    // Verificar documento duplicado
     if (userWithDocument) {
-        throw new Error("El documento ya está registrado.");
+        const error = new Error(
+            "El número de documento ya está registrado."
+        );
+
+        error.field = "document";
+
+        throw error;
     }
 
-    // El rol y la fecha de creación los pone el sistema, no el formulario
-    return createUser({
-        ...userData,
-        email,
-        document,
+    // Verificar celular duplicado
+    if (userWithPhone) {
+        const error = new Error(
+            "El número de celular ya está registrado."
+        );
+
+        error.field = "phone";
+
+        throw error;
+    }
+
+    // Crear únicamente usuarios con rol de cliente
+    const newUser = {
+        ...data,
         role: "client",
         createdAt: new Date().toISOString(),
-    });
+    };
+
+    return createUser(newUser);
 }
 
 // Iniciar sesión

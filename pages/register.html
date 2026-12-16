@@ -9,6 +9,7 @@
 
     <title>Nequi Deep | Registro</title>
     <link rel="stylesheet" href="/css/output.css">
+    <link rel="stylesheet" href="../css/registro.css">
 </head>
 
 <body>
@@ -73,7 +74,7 @@
 
                     <!-- FORMULARIO -->
 
-                    <form id="register-form" method="post" class="flex flex-col gap-6">
+                    <form id="register-form" method="post" class="flex flex-col gap-6" novalidate>
 
 
                         <!-- INFORMACIÓN PERSONAL -->
@@ -99,6 +100,8 @@
                                     name="name"
                                     placeholder="Ingresa tu nombre completo"
                                     autocomplete="name"
+                                    minlength="3"
+                                    maxlength="100"
                                     required
                                     aria-describedby="name-error"
                                     class="input-field"
@@ -123,6 +126,9 @@
                                     name="document"
                                     placeholder="Ingresa tu documento"
                                     inputmode="numeric"
+                                    minlength="6"
+                                    maxlength="10"
+                                    pattern="[0-9]{6,10}"
                                     required
                                     aria-describedby="document-error"
                                     class="input-field"
@@ -158,24 +164,47 @@
 
                             <!-- Número de celular -->
 
+                            <!-- CELULAR -->
+
                             <div class="form-field flex flex-col gap-2 min-w-0">
 
                                 <label for="phone" class="form-label">
                                     Número de celular
                                 </label>
 
-                                <input
-                                    type="tel"
-                                    id="phone"
-                                    name="phone"
-                                    placeholder="Ingresa tu celular"
-                                    autocomplete="tel"
-                                    required
-                                    aria-describedby="phone-error"
-                                    class="input-field"
-                                >
+                                <div class="phone-container">
 
-                                <p id="phone-error" class="field-error" hidden></p>
+                                    <span class="phone-prefix">
+                                        +57
+                                    </span>
+
+                                    <input
+                                        type="tel"
+                                        id="phone"
+                                        name="phone"
+                                        placeholder="3001234567"
+                                        inputmode="numeric"
+                                        autocomplete="tel-national"
+                                        minlength="10"
+                                        maxlength="10"
+                                        pattern="3[0-9]{9}"
+                                        required
+                                        aria-describedby="phone-help phone-error"
+                                        class="input-field"
+                                    >
+
+                                </div>
+
+                                <small id="phone-help" class="registration-help">
+                                    Ingresa 10 dígitos comenzando por 3.
+                                </small>
+
+                                <p
+                                    id="phone-error"
+                                    class="field-error"
+                                    aria-live="polite"
+                                    hidden
+                                ></p>
 
                             </div>
 
@@ -192,12 +221,13 @@
                                     type="email"
                                     id="email"
                                     name="email"
-                                    placeholder="Ingresa tu correo"
+                                    placeholder="Ingresa tu correo electrónico"
                                     autocomplete="email"
+                                    maxlength="254"
                                     required
                                     aria-describedby="email-error"
                                     class="input-field"
-                                >
+                                >   
 
                                 <p id="email-error" class="field-error" hidden></p>
 
@@ -217,10 +247,12 @@
 
                             <!-- Contraseña -->
 
+                            <!-- CONTRASEÑA -->
+
                             <div class="form-field flex flex-col gap-2 min-w-0">
 
                                 <label for="password" class="form-label">
-                                    Crea tu contraseña
+                                    Crear contraseña
                                 </label>
 
                                 <input
@@ -229,22 +261,69 @@
                                     name="password"
                                     placeholder="Ingresa tu contraseña"
                                     autocomplete="new-password"
+                                    minlength="8"
                                     required
-                                    aria-describedby="password-error"
+                                    aria-describedby="password-error password-requirements"
                                     class="input-field"
                                 >
 
-                                <p id="password-error" class="field-error" hidden></p>
+                                <p
+                                    id="password-error"
+                                    class="field-error"
+                                    aria-live="polite"
+                                    hidden
+                                ></p>
+
+                                <div class="password-requirements-container">
+
+                                    <p class="password-requirements-title">
+                                        Tu contraseña debe cumplir con:
+                                    </p>
+
+                                    <ul
+                                        id="password-requirements"
+                                        class="password-requirements"
+                                    >
+
+                                        <li id="req-length">
+                                            Entre 8 y 128 caracteres
+                                        </li>
+
+                                        <li id="req-uppercase">
+                                            Una letra mayúscula
+                                        </li>
+
+                                        <li id="req-lowercase">
+                                            Una letra minúscula
+                                        </li>
+
+                                        <li id="req-number">
+                                            Un número
+                                        </li>
+
+                                        <li id="req-special">
+                                            Un carácter especial
+                                        </li>
+
+                                        <li id="req-uncommon">
+                                            Evitar contraseñas comunes
+                                        </li>
+
+                                    </ul>
+
+                                </div>
 
                             </div>
 
 
                             <!-- Confirmar contraseña -->
 
+                            <!-- CONFIRMAR CONTRASEÑA -->
+
                             <div class="form-field flex flex-col gap-2 min-w-0">
 
                                 <label for="confirmPassword" class="form-label">
-                                    Confirma tu contraseña
+                                    Confirmar contraseña
                                 </label>
 
                                 <input
@@ -253,12 +332,29 @@
                                     name="confirmPassword"
                                     placeholder="Repite tu contraseña"
                                     autocomplete="new-password"
+                                    minlength="8"
                                     required
                                     aria-describedby="confirmPassword-error"
                                     class="input-field"
                                 >
 
-                                <p id="confirmPassword-error" class="field-error" hidden></p>
+                                <p
+                                    id="confirmPassword-error"
+                                    class="field-error"
+                                    aria-live="polite"
+                                    hidden
+                                ></p>
+
+                                <label class="show-password-container">
+
+                                    <input
+                                        type="checkbox"
+                                        id="show-password"
+                                    >
+
+                                    Mostrar contraseñas
+
+                                </label>
 
                             </div>
 
