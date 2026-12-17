@@ -1,300 +1,144 @@
-import { getUserById, updateUser } from "../api.js";
+import { getUserById, getUserByPhone, updateUser } from "../api.js";
 import { getSession } from "../services/authService.js";
+import {
+    normalizeName, validateName, validatePhone,
+    validatePassword, validatePasswordConfirmation
+} from "../utils/validations.js";
 
+const field = id => document.getElementById(id);
+const session = getSession();
+const saveButton = field("save-profile-button");
+const passwordButton = field("change-password-button");
+const passwordForm = field("password-form");
+const currentPassword = field("currentPassword");
+const newPassword = field("newPassword");
+const confirmPassword = field("confirmPassword");
+const feedback = field("password-feedback");
 
-// ELEMENTOS DEL HTML
-
-const loading = document.getElementById("profile-loading");
-const errorMessage = document.getElementById("profile-error");
-const content = document.getElementById("profile-content");
-
-const profileForm = document.getElementById("profile-form");
-const saveButton = document.getElementById("save-profile-button");
-
-const nameInput = document.getElementById("name");
-const phoneInput = document.getElementById("phone");
-
-
-// MOSTRAR INFORMACIÓN DEL USUARIO
+function hasActiveSession() {
+    if (session?.id != null && getSession()?.id === session.id) return true;
+    window.location.replace("./login.html");
+    return false;
+}
 
 function showProfile(user) {
+    field("profile-name").textContent = user.name;
+    field("profile-email").textContent = user.email;
+    field("profile-initial").textContent = user.name.charAt(0).toUpperCase();
 
-    // Presentación del perfil
-
-    document.getElementById("profile-name").textContent = user.name;
-
-    document.getElementById("profile-email").textContent = user.email;
-
-    document.getElementById("profile-initial").textContent =
-        user.name.charAt(0).toUpperCase();
-
-
-    // Información personal
-
-    nameInput.value = user.name;
-
-    document.getElementById("document").value = user.document;
-
-    document.getElementById("birthDate").value = user.birthDate;
-
-    phoneInput.value = user.phone;
-
-    document.getElementById("email").value = user.email;
-
-    content.hidden = false;
-
+    for (const key of ["name", "document", "birthDate", "phone", "email"]) {
+        field(key).value = user[key] ?? "";
+    }
 }
-
-
-// CARGAR EL PERFIL DEL USUARIO
 
 async function loadProfile() {
-
-    const session = getSession();
-
-    // Verificar que exista una sesión
-
-    if (!session || session.id == null) {
-
-        window.location.href = "./login.html";
-
-        return;
-
-    }
-
-    loading.hidden = false;
-    errorMessage.hidden = true;
-    content.hidden = true;
-
+    field("profile-loading").hidden = false;
+    if (!hasActiveSession()) return;
     try {
-
-        // Consultar información mediante la API
-
         const user = await getUserById(session.id);
-
+        if (!hasActiveSession()) return;
         showProfile(user);
-
-
-        // Habilitar los campos editables
-
-        nameInput.readOnly = false;
-        phoneInput.readOnly = false;
-
-
-        // Hacer obligatorios los campos
-
-        nameInput.required = true;
-        phoneInput.required = true;
-
-
-        // Habilitar el botón de guardar
-
+        for (const key of ["name", "phone"]) {
+            field(key).readOnly = false;
+            field(key).required = true;
+        }
         saveButton.disabled = false;
-
-    } catch (error) {
-
-        console.error(error);
-
-        errorMessage.textContent =
-            "No se pudo cargar la información del perfil.";
-
-        errorMessage.hidden = false;
-
+        passwordButton.disabled = false;
+        field("profile-content").hidden = false;
+    } catch {
+        field("profile-error").textContent = "No se pudo cargar tu perfil. Recarga la página para reintentar.";
+        field("profile-error").hidden = false;
     } finally {
-
-        loading.hidden = true;
-
+        field("profile-loading").hidden = true;
     }
-
 }
 
-
-// GUARDAR CAMBIOS DEL PERFIL
-
-profileForm.addEventListener("submit", async (event) => {
-
+field("profile-form").addEventListener("submit", async event => {
     event.preventDefault();
+    if (saveButton.disabled || !hasActiveSession()) return;
 
-    const session = getSession();
-
-    if (!session || session.id == null) {
-
-        window.location.href = "./login.html";
-
+    const name = normalizeName(field("name").value);
+    const phone = field("phone").value.trim();
+    const message = validateName(name) || validatePhone(phone);
+    if (message) {
+        await Swal.fire("Revisa tus datos", message, "warning");
         return;
-
     }
-
-
-    // Capturar únicamente los campos editables
-
-    const changes = {
-
-        name: nameInput.value.trim(),
-
-        phone: phoneInput.value.trim()
-
-    };
-
-
-    // Validar campos vacíos
-
-    if (!changes.name || !changes.phone) {
-
-        Swal.fire({
-
-            icon: "warning",
-
-            title: "Campos incompletos",
-
-            text: "Completa todos los campos editables."
-
-        });
-
-        return;
-
-    }
-
-
-    // Deshabilitar el botón durante el proceso
 
     saveButton.disabled = true;
-
     try {
-
-        // Confirmar los cambios
-
         const result = await Swal.fire({
-
             icon: "question",
-
             title: "¿Guardar cambios?",
-
             text: "Se actualizará tu información personal.",
-
             showCancelButton: true,
-
             confirmButtonText: "Guardar",
-
             cancelButtonText: "Cancelar"
-
         });
+        if (!result.isConfirmed || !hasActiveSession()) return;
 
-
-        // Comprobar si el usuario confirmó
-
-        if (!result.isConfirmed) {
-
+        const owner = await getUserByPhone(phone);
+        if (owner && String(owner.id) !== String(session.id)) {
+            await Swal.fire("Revisa el celular", "Este número ya está registrado.", "warning");
             return;
-
         }
 
-
-        // Actualizar mediante la API existente
-
-        await updateUser(session.id, changes);
-
-
-        // Consultar nuevamente los datos actualizados
-
-        const updatedUser = await getUserById(session.id);
-
-
-        // Actualizar la información en pantalla
-
-        showProfile(updatedUser);
-
-
-        // Mostrar confirmación
-
-        await Swal.fire({
-
-            icon: "success",
-
-            title: "¡Perfil actualizado!",
-
-            text: "Tus datos se guardaron correctamente.",
-
-            confirmButtonText: "Aceptar"
-
-        });
-
-    } catch (error) {
-
-        console.error(error);
-
-        await Swal.fire({
-
-            icon: "error",
-
-            title: "No se pudo confirmar la actualización",
-
-            text: "Recarga el perfil para comprobar los datos.",
-
-            confirmButtonText: "Aceptar"
-
-        });
-
+        if (!hasActiveSession()) return;
+        const updated = await updateUser(session.id, { name, phone });
+        if (!hasActiveSession()) return;
+        showProfile(updated);
+        sessionStorage.setItem("user", JSON.stringify({ ...session, name: updated.name }));
+        await Swal.fire("¡Perfil actualizado!", "Tus datos se guardaron correctamente.", "success");
+    } catch {
+        await Swal.fire("No se pudo confirmar la actualización", "Recarga el perfil para comprobar tus datos.", "error");
     } finally {
-
         saveButton.disabled = false;
-
     }
-
 });
 
-// FORMULARIO DE CAMBIO DE CONTRASEÑA
-
-const passwordForm = document.getElementById("password-form");
-
-const currentPassword = document.getElementById("currentPassword");
-
-const newPassword = document.getElementById("newPassword");
-
-const confirmPassword = document.getElementById("confirmPassword");
-
-const passwordFeedback = document.getElementById("password-feedback");
-
-
-// VALIDAR CONFIRMACIÓN DE CONTRASEÑA
-
-function validatePasswords() {
-
-    if (
-        confirmPassword.value !== "" &&
-        newPassword.value !== confirmPassword.value
-    ) {
-
-        passwordFeedback.textContent =
-            "Las contraseñas no coinciden.";
-
-        passwordFeedback.hidden = false;
-
-        return false;
-
-    }
-
-    passwordFeedback.hidden = true;
-
-    return true;
-
+function showPasswordError(message) {
+    feedback.textContent = message;
+    feedback.hidden = !message;
 }
 
-
-// VALIDAR MIENTRAS EL USUARIO ESCRIBE
-
-newPassword.addEventListener("input", validatePasswords);
-
-confirmPassword.addEventListener("input", validatePasswords);
-
-
-// EVITAR ENVÍOS SIN CONEXIÓN AL SERVICIO
-
-passwordForm.addEventListener("submit", (event) => {
-
-    event.preventDefault();
-
+passwordForm.addEventListener("input", () => {
+    showPasswordError(confirmPassword.value
+        ? validatePasswordConfirmation(newPassword.value, confirmPassword.value)
+        : "");
 });
-// EJECUTAR AL CARGAR LA PÁGINA
+
+passwordForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (passwordButton.disabled || !hasActiveSession()) return;
+
+    const current = currentPassword.value;
+    const password = newPassword.value;
+    const message = !current ? "Ingresa tu contraseña actual."
+        : validatePassword(password) || validatePasswordConfirmation(password, confirmPassword.value);
+    if (message || current === password) {
+        showPasswordError(message || "La nueva contraseña debe ser diferente de la actual.");
+        return;
+    }
+
+    passwordButton.disabled = true;
+    showPasswordError("");
+    try {
+        // El prototipo usa JSON Server. La verificación definitiva corresponde al backend.
+        const user = await getUserById(session.id);
+        if (user.password !== current) {
+            showPasswordError("La contraseña actual es incorrecta.");
+            currentPassword.focus();
+            return;
+        }
+        if (!hasActiveSession()) return;
+        await updateUser(session.id, { password });
+        passwordForm.reset();
+        await Swal.fire("Contraseña actualizada", "Usa la nueva contraseña en tu próximo inicio de sesión.", "success");
+    } catch {
+        showPasswordError("No se pudo confirmar el cambio de contraseña. Revisa tu conexión.");
+    } finally {
+        passwordButton.disabled = false;
+    }
+});
 
 loadProfile();

@@ -132,6 +132,9 @@
                 <!-- Formulario de información personal -->
 
                 <form id="profile-form" method="post">
+                    <p class="text-sm text-gray-500 mb-5">
+                        Puedes editar tu nombre y tu celular. Los demás datos son de solo lectura.
+                    </p>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
 
@@ -218,6 +221,7 @@
 
                             <input type="tel"
                                    id="phone"
+                                   inputmode="numeric"
                                    name="phone"
                                    autocomplete="tel"
                                    class="w-full min-w-0 border rounded-xl p-3 text-base"
@@ -331,6 +335,7 @@
 
                         <input type="password"
                                id="newPassword"
+                               aria-describedby="password-help password-feedback"
                                name="newPassword"
                                placeholder="Ingresa tu nueva contraseña"
                                autocomplete="new-password"
@@ -367,9 +372,9 @@
                      hidden>
                     </p>
 
-                    <p class="text-sm text-gray-500">
-                    La funcionalidad de cambio de contraseña
-                    estará disponible cuando se conecte el servicio.
+                    <p id="password-help" class="text-sm text-gray-500">
+                        Usa de 8 a 128 caracteres con mayúscula, minúscula, número y símbolo.
+                        Elige una contraseña distinta de la actual y evita las contraseñas comunes.
                     </p>
                     <!-- Botón cambiar contraseña -->
 
