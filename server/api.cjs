@@ -399,20 +399,40 @@ function createApi(file) {
 
 
         // ----------------------------------------------
-        // EVITAR TRANSFERENCIAS DUPLICADAS
+        // VALIDAR INTEGRIDAD DE LA TRANSFERENCIA
+        // Y EVITAR OPERACIONES DUPLICADAS
         // ----------------------------------------------
 
-        const previous = state.transactions.find(
-            transaction =>
-                transaction.operationId === operationId
+        // Buscar todos los movimientos de salida asociados
+        const sentRows = state.transactions.filter(
+            tx => tx.operationId === operationId
         );
 
-        if (previous) {
+        // Buscar todos los movimientos de entrada asociados
+        const credits = state.transactions.filter(
+            tx => tx.operationId === operationId + "-in"
+        );
+
+        const previous = sentRows[0];
+        const credit = credits[0];
+
+        // Consultar la cuenta destino
+        const target = state.accounts.find(
+            account => account.number === toAccountNumber
+        );
+
+        // Si existe algún movimiento, revisar su integridad
+        if (previous || credit) {
+
+            // Verificar que el identificador corresponda
+            // a los mismos datos financieros
             if (
-                previous.type !== "transfer_sent" ||
-                previous.accountId !== fromAccountId ||
-                previous.targetAccount !== toAccountNumber ||
-                previous.amount !== amount
+                previous && (
+                    previous.type !== "transfer_sent" ||
+                    previous.accountId !== fromAccountId ||
+                    previous.targetAccount !== toAccountNumber ||
+                    previous.amount !== amount
+                )
             ) {
                 return fail(
                     409,
@@ -420,7 +440,26 @@ function createApi(file) {
                 );
             }
 
-            // Devolver el comprobante anterior sin mover plata otra vez
+            // Comprobar que exista exactamente un débito
+            // y un crédito asociados a la transferencia
+            if (
+                sentRows.length !== 1 ||
+                credits.length !== 1 ||
+                !target ||
+                credit.type !== "transfer_received" ||
+                credit.accountId !== target.id ||
+                credit.targetAccount !== origin.number ||
+                credit.amount !== previous.amount ||
+                credit.date !== previous.date
+            ) {
+                return fail(
+                    409,
+                    "Transferencia en revisión. No vuelvas a enviar el dinero."
+                );
+            }
+
+            // Transferencia registrada correctamente.
+            // Devolver el comprobante sin modificar los saldos.
             return res.status(200).json(previous);
         }
 
@@ -428,10 +467,6 @@ function createApi(file) {
         // ----------------------------------------------
         // VALIDAR CUENTA DESTINO
         // ----------------------------------------------
-
-        const target = state.accounts.find(
-            account => account.number === toAccountNumber
-        );
 
         if (!target) {
             return fail(

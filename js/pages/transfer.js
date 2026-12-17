@@ -239,6 +239,8 @@ async function confirmTransfer(data) {
 }
 
 export async function handleTransfer(input) {
+
+    // Impedir envíos simultáneos
     if (isSending) {
         return null;
     }
@@ -246,34 +248,54 @@ export async function handleTransfer(input) {
     showError("");
 
     let data;
+
     try {
-        // Con una transferencia incierta se reutiliza tal cual (mismo operationId)
+        // Reutilizar los datos originales cuando
+        // exista una transferencia pendiente
         data = pending ?? prepareTransfer(input);
+
     } catch (error) {
         showError(error.message);
         return null;
     }
 
-    // Solo se confirma una transferencia nueva; un reintento ya se confirmó
-    if (!pending && !(await confirmTransfer(data))) {
-        return null;
-    }
+    let awaitingReceipt = false;
 
+    // Bloquear nuevos intentos antes de confirmar
     isSending = true;
-    renderFormState();
 
     try {
+
+        // Confirmar únicamente transferencias nuevas
+        if (!pending && !(await confirmTransfer(data))) {
+            return null;
+        }
+
+        // Guardar la operación antes de enviarla
+        // para recuperarla si se recarga la página
+        savePending(PENDING_KEY, data);
+
+        renderFormState();
+
+        // Enviar la transferencia al backend
+        awaitingReceipt = true;
+
         const receipt = await executeTransfer(data);
 
+        awaitingReceipt = false;
+
+        // El servidor confirmó la operación
         pending = savePending(PENDING_KEY, null);
+
+        // Limpiar los datos del formulario
         elements.amount.value = "";
         elements.description.value = "";
         elements.toNumber.value = "";
-        isSending = false;
-        renderFormState();
 
+        // Actualizar saldo y movimientos
         await refreshAccountData();
 
+        // Mostrar comprobante
         Swal.fire({
             icon: "success",
             title: "¡Transferencia exitosa!",
@@ -282,15 +304,37 @@ export async function handleTransfer(input) {
         });
 
         return receipt;
+
     } catch (error) {
-        if (isUncertain(error)) {
-            pending = savePending(PENDING_KEY, data);
+
+        // Resultado incierto por pérdida de conexión,
+        // error del servidor o respuesta incompleta
+        if (
+            awaitingReceipt && (
+                isUncertain(error) ||
+                error.status >= 500 ||
+                error.name !== "ApiError"
+            )
+        ) {
+            // Conservar exactamente la misma operación
+            pending = data;
+
         } else {
-            pending = savePending(PENDING_KEY, null);
+
+            // El servidor rechazó la operación
+            if (awaitingReceipt) {
+                pending = savePending(PENDING_KEY, null);
+            }
+
             showError(error.message);
         }
+
         return null;
+
     } finally {
+
+        // Liberar el formulario o mostrar
+        // la opción de reintentar
         isSending = false;
         renderFormState();
     }
