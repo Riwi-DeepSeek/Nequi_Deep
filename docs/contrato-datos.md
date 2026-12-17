@@ -198,7 +198,7 @@ La URL base es `API_URL` (por defecto `http://localhost:3000`).
 | `getUserById(id)` | `GET /users/:id` | Usuario, o error 404 |
 | `getUserByEmail(email)` | `GET /users?email=...` | Usuario o `null` |
 | `getUserByDocument(document)` | `GET /users?document=...` | Usuario o `null` |
-| `getUserByCredentials(email, password)` | `GET /users?email=...&password=...` | Usuario o `null` (credenciales incorrectas) |
+| `getUserByCredentials(email, password)` | `POST /sessions` | Usuario público o error 401 |
 | `createUser(user)` | `POST /users` | Usuario creado, con su `id` |
 | `updateUser(id, changes)` | `PATCH /users/:id` | Usuario actualizado |
 
@@ -217,9 +217,9 @@ La URL base es `API_URL` (por defecto `http://localhost:3000`).
 
 | Función | Método y ruta | Devuelve |
 |---|---|---|
-| `getTransactionsByAccount(accountId)` | `GET /transactions?accountId=...&_sort=date&_order=desc` | Lista, del más reciente al más antiguo |
-| `getLatestTransactions(accountIds, limit = 5)` | `GET /transactions?accountId=1&accountId=2&_sort=date&_order=desc&_limit=5` | Los últimos movimientos de varias cuentas |
-| `getTransactionsPage({ accountIds, type, from, to, page, limit })` | `GET /transactions?accountId=...&type=...&date_gte=...&date_lte=...&_sort=date&_order=desc&_page=...&_limit=...` | `{ transactions, total, page, limit }` |
+| `getTransactionsByAccount(accountId)` | `GET /transactions?accountId=...&_page=...&_limit=10` | Movimientos propios de una cuenta |
+| `getLatestTransactions(accountIds, limit = 5)` | `GET /transactions?accountId=...&_limit=5` | Últimos movimientos autorizados |
+| `getTransactionsPage({ accountIds, type, from, to, page, limit })` | `GET /transactions` | `{ transactions, total, page, limit }` |
 | `createTransaction(transaction)` | `POST /transactions` | Movimiento creado, con su `id` |
 
 ### Metas
@@ -619,3 +619,74 @@ contrasta con el propietario registrado.
 
 Una implementación de producción requeriría autenticación,
 autorización y restricciones de integridad adicionales.
+
+## Historial de movimientos — SCRUM-88
+
+### Autenticación
+
+El servidor utiliza sesiones temporales almacenadas
+en memoria.
+
+| Método | Endpoint | Función |
+|---|---|---|
+| POST | /sessions | Iniciar sesión |
+| DELETE | /sessions | Cerrar sesión |
+| GET | /transactions | Consultar movimientos propios |
+
+Las solicitudes autenticadas utilizan el encabezado
+Authorization: Bearer <token>.
+
+Las sesiones tienen una duración máxima de ocho horas
+y desaparecen al reiniciar el servidor.
+
+### Consulta de movimientos
+
+El servidor identifica al usuario mediante su sesión
+y obtiene las cuentas que le pertenecen.
+
+Se permite consultar movimientos históricos de cuentas
+activas y bloqueadas.
+
+### Parámetros
+
+| Parámetro | Obligatorio | Descripción |
+|---|---|---|
+| accountId | No | Cuenta propia |
+| type | No | Tipo de movimiento |
+| from | No | Fecha inicial YYYY-MM-DD |
+| to | No | Fecha final YYYY-MM-DD |
+| _page | No | Página, predeterminada 1 |
+| _limit | No | Máximo diez registros |
+
+### Tipos permitidos
+
+- deposit
+- withdrawal
+- transfer_sent
+- transfer_received
+
+### Reglas de negocio
+
+- Únicamente se consultan movimientos propios.
+- Los filtros pueden combinarse.
+- Las fechas utilizan el horario colombiano UTC-5.
+- La fecha inicial no puede superar la fecha final.
+- Los resultados se ordenan por fecha e id descendente.
+- Cada movimiento incluye su número de cuenta.
+- El historial permite diez resultados por página.
+- El encabezado X-Total-Count indica el total filtrado.
+- Una consulta sin resultados devuelve un arreglo vacío.
+
+### Respuestas HTTP
+
+| Código | Resultado |
+|---|---|
+| 200 | Consulta correcta |
+| 400 | Filtros incorrectos |
+| 401 | Sesión inexistente o vencida |
+| 403 | Cuenta no autorizada |
+| 500 | Error interno |
+
+### Pruebas
+
+Ejecutar npm run test:history.
