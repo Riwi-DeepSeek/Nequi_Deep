@@ -8,8 +8,13 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path, { method = "GET", body, errorMessage } = {}) {
+async function request(path, { method = "GET", body, errorMessage, timeoutMs } = {}) {
   const options = { method, headers: {} };
+
+  // Si se pide un tiempo máximo, la petición se cancela al cumplirse
+  if (timeoutMs) {
+    options.signal = AbortSignal.timeout(timeoutMs);
+  }
 
   if (body !== undefined) {
     options.headers["Content-Type"] = "application/json";
@@ -27,7 +32,7 @@ async function request(path, { method = "GET", body, errorMessage } = {}) {
 
   if (!response.ok) {
   // Recuperar los errores específicos de operaciones
-    if (path === "/operations") {
+    if (path === "/operations" || path === "/transfers") {
       const detail = await response.json().catch(() => null);
 
       throw new ApiError(
@@ -242,13 +247,29 @@ export function deleteGoal(id) {
 
 /* ---------- Operaciones financieras ---------- */
 
-// Realizar un depósito o retiro
+// Realizar un depósito o retiro.
+// Si el servidor no responde en 15 s se corta la espera; el resultado
+// queda incierto y la vista lo reintenta con el mismo operationId.
 export function createOperation(data) {
   return requestData("/operations", {
     method: "POST",
     body: data,
+    timeoutMs: 15000,
   });
 }
+
+/* ---------- Transferencias ---------- */
+
+// Transferir de una cuenta propia a otra cuenta (propia o de otra persona).
+// Igual que createOperation: 15 s máximo y reintento con el mismo operationId.
+export function createTransfer(data) {
+  return requestData("/transfers", {
+    method: "POST",
+    body: data,
+    timeoutMs: 15000,
+  });
+}
+
 /* ---------- Colchón ---------- */
 
 // Cada usuario tiene como máximo un colchón, por eso se devuelve el primero o null
@@ -271,5 +292,43 @@ export function updateMattress(id, changes) {
     method: "PATCH",
     body: changes,
     errorMessage: "No se pudo actualizar tu colchón.",
+  });
+}
+
+/* ---------- Bolsillos ---------- */
+
+export function getPocketsByUser(userId) {
+  return requestData(
+    `/pockets?userId=${enc(userId)}&_sort=createdAt&_order=asc`,
+    { errorMessage: "No se pudieron cargar tus bolsillos." }
+  );
+}
+
+export function getPocketById(id) {
+  return requestData(`/pockets/${enc(id)}`, {
+    errorMessage: "No se pudo cargar el bolsillo.",
+  });
+}
+
+export function createPocket(pocket) {
+  return requestData("/pockets", {
+    method: "POST",
+    body: pocket,
+    errorMessage: "No se pudo crear el bolsillo.",
+  });
+}
+
+export function updatePocket(id, changes) {
+  return requestData(`/pockets/${enc(id)}`, {
+    method: "PATCH",
+    body: changes,
+    errorMessage: "No se pudo actualizar el bolsillo.",
+  });
+}
+
+export function deletePocket(id) {
+  return requestData(`/pockets/${enc(id)}`, {
+    method: "DELETE",
+    errorMessage: "No se pudo borrar el bolsillo.",
   });
 }

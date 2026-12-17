@@ -84,7 +84,7 @@
       "userId": 1,
       "number": "4001234567",
       "type": "savings",
-      "balance": 1620000,
+      "balance": 1700000,
       "status": "active",
       "createdAt": "2026-01-10T10:05:00Z"
     },
@@ -93,7 +93,7 @@
       "userId": 1,
       "number": "4001234568",
       "type": "checking",
-      "balance": 500000,
+      "balance": 600000,
       "status": "active",
       "createdAt": "2026-01-12T11:00:00Z"
     },
@@ -132,6 +132,24 @@
       "balance": 200000,
       "status": "active",
       "createdAt": "2026-02-10T15:00:00Z"
+    },
+    {
+      "userId": 6,
+      "number": "4276501795",
+      "type": "savings",
+      "balance": 1000000,
+      "status": "active",
+      "createdAt": "2026-12-17T00:38:14.732Z",
+      "id": 7
+    },
+    {
+      "userId": 6,
+      "number": "4673772794",
+      "type": "savings",
+      "balance": 0,
+      "status": "active",
+      "createdAt": "2026-12-17T00:38:20.560Z",
+      "id": 8
     }
   ],
   "transactions": [
@@ -334,8 +352,86 @@
       "targetAccount": "4001234567",
       "balanceAfter": 1010000,
       "date": "2026-03-20T19:00:00Z"
+    },
+    {
+      "id": 21,
+      "operationId": "16604f1b-c525-40c7-9be2-5b1b224c99f1",
+      "accountId": 7,
+      "type": "deposit",
+      "amount": 500000,
+      "balanceAfter": 500000,
+      "description": "Depósito",
+      "targetAccount": null,
+      "date": "2026-12-17T00:47:43.784Z"
+    },
+    {
+      "id": 22,
+      "operationId": "4cf35b8d-d1f3-4bdb-8d2c-858d5168609b",
+      "accountId": 7,
+      "type": "withdrawal",
+      "amount": 25000,
+      "balanceAfter": 475000,
+      "description": "Retiro",
+      "targetAccount": null,
+      "date": "2026-12-17T00:47:56.297Z"
+    },
+    {
+      "id": 23,
+      "operationId": "d672122b-1063-42d0-bc4c-8cc08cdb41ef",
+      "accountId": 7,
+      "type": "deposit",
+      "amount": 1500000,
+      "balanceAfter": 1975000,
+      "description": "Depósito",
+      "targetAccount": null,
+      "date": "2026-12-17T00:50:16.285Z"
+    },
+    {
+      "id": 24,
+      "operationId": "fb1a13bf-6f79-462a-95e5-20a565dc799d",
+      "accountId": 7,
+      "type": "withdrawal",
+      "amount": 900000,
+      "balanceAfter": 1075000,
+      "description": "Retiro",
+      "targetAccount": null,
+      "date": "2026-12-17T00:50:49.318Z"
+    },
+    {
+      "id": 25,
+      "operationId": "12796b13-4f92-4921-954e-1fbdf0c0174f",
+      "accountId": 7,
+      "type": "withdrawal",
+      "amount": 75000,
+      "balanceAfter": 1000000,
+      "description": "Retiro",
+      "targetAccount": null,
+      "date": "2026-12-17T00:51:01.942Z"
+    },
+    {
+      "id": 26,
+      "operationId": "446e1ab8-bb02-4247-969b-b5fcbfe5448a",
+      "accountId": 1,
+      "type": "deposit",
+      "amount": 80000,
+      "balanceAfter": 1700000,
+      "description": "Depósito",
+      "targetAccount": null,
+      "date": "2026-12-17T00:53:20.386Z"
+    },
+    {
+      "id": 27,
+      "operationId": "4f5de9f9-4879-479a-a0cb-71c9733683ac",
+      "accountId": 2,
+      "type": "deposit",
+      "amount": 100000,
+      "balanceAfter": 600000,
+      "description": "Depósito",
+      "targetAccount": null,
+      "date": "2026-12-17T00:53:26.918Z"
     }
   ],
   "goals": [],
-  "mattresses": []
+  "mattresses": [],
+  "pockets": []
 }
