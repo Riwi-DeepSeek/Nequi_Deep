@@ -1,23 +1,46 @@
-import { createAccount, getAccountByNumber } from "../api.js";
-import { getSession } from "../services/authService.js";
-
-
-// ELEMENTOS DEL HTML
-
 const form = document.getElementById("account-create-form");
-
 const createButton = document.getElementById("create-account-button");
+const accountOwner = document.getElementById("account-owner");
+const formMessage = document.getElementById("form-message");
 
+let user;
+let createAccount;
+let getAccountByNumber;
+let isCreating = false;
 
-// OBTENER USUARIO AUTENTICADO
+async function initialize() {
+    try {
+        const api = await import("../api.js");
+        const auth = await import("../services/authService.js");
 
-const user = getSession();
+        createAccount = api.createAccount;
+        getAccountByNumber = api.getAccountByNumber;
 
+        user = auth.getSession();
 
-// GENERAR NÚMERO DE CUENTA PARA EL PROTOTIPO
+        if (!user || user.id == null) {
+            window.location.replace("./login.html");
+            return;
+        }
+
+        accountOwner.value = user.name || "Usuario";
+
+        createButton.disabled = false;
+
+        formMessage.textContent =
+            "Selecciona el tipo de cuenta y presiona CREAR NUEVA CUENTA.";
+
+    } catch (error) {
+        console.error(error);
+
+        formMessage.textContent =
+            "No se pudieron cargar los servicios. Revisa la consola.";
+
+        createButton.disabled = true;
+    }
+}
 
 async function generateAccountNumber() {
-
     for (let attempt = 0; attempt < 10; attempt++) {
 
         const number = String(
@@ -27,136 +50,114 @@ async function generateAccountNumber() {
         const existingAccount = await getAccountByNumber(number);
 
         if (!existingAccount) {
-
             return number;
-
         }
-
     }
 
-    throw new Error("No se pudo generar un número de cuenta.");
-
+    throw new Error("No se pudo generar el número de cuenta.");
 }
 
+async function confirmCreation(accountName) {
+    if (window.Swal) {
 
-// CREAR NUEVA CUENTA
-
-form.addEventListener("submit", async (event) => {
-
-    event.preventDefault();
-
-    if (!user || user.id == null || createButton.disabled) {
-
-        return;
-
-    }
-
-
-    // Obtener el tipo de cuenta seleccionado
-
-    const formData = new FormData(form);
-
-    const type = formData.get("accountType");
-
-
-    // Validar selección
-
-    if (!["savings", "checking"].includes(type)) {
-
-        Swal.fire({
-
-            icon: "warning",
-
-            title: "Selecciona un tipo de cuenta",
-
-            text: "Debes seleccionar una cuenta de ahorros o corriente."
-
+        const result = await Swal.fire({
+            icon: "question",
+            title: "¿Crear nueva cuenta?",
+            text: `Vas a crear una ${accountName} con saldo inicial de $0 COP.`,
+            showCancelButton: true,
+            confirmButtonText: "Sí, crear cuenta",
+            cancelButtonText: "Cancelar",
+            confirmButtonColor: "#3b0764"
         });
 
-        return;
-
+        return result.isConfirmed;
     }
 
+    return window.confirm(`¿Deseas crear una ${accountName}?`);
+}
 
-    // Deshabilitar el botón durante el proceso
+async function showMessage(icon, title, message) {
+    if (window.Swal) {
 
+        await Swal.fire({
+            icon: icon,
+            title: title,
+            text: message,
+            confirmButtonColor: "#3b0764"
+        });
+
+    } else {
+
+        window.alert(`${title}\n${message}`);
+
+    }
+}
+
+form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!user || user.id == null || isCreating) {
+        return;
+    }
+
+    const selectedType = form.querySelector(
+        'input[name="accountType"]:checked'
+    );
+
+    if (!selectedType) {
+
+        await showMessage(
+            "warning",
+            "Selecciona un tipo de cuenta",
+            "Debes elegir una cuenta de ahorros o corriente."
+        );
+
+        return;
+    }
+
+    const type = selectedType.value;
+
+    if (!["savings", "checking"].includes(type)) {
+        return;
+    }
+
+    const accountName = type === "savings"
+        ? "cuenta de ahorros"
+        : "cuenta corriente";
+
+    isCreating = true;
     createButton.disabled = true;
 
     try {
 
-        // Confirmar la creación
+        const confirmed = await confirmCreation(accountName);
 
-        const result = await Swal.fire({
-
-            icon: "question",
-
-            title: "¿Deseas abrir esta cuenta?",
-
-            text: type === "savings"
-                ? "Crearás una nueva cuenta de ahorros."
-                : "Crearás una nueva cuenta corriente.",
-
-            showCancelButton: true,
-
-            confirmButtonText: "Crear cuenta",
-
-            cancelButtonText: "Cancelar"
-
-        });
-
-
-        if (!result.isConfirmed) {
-
+        if (!confirmed) {
             return;
-
         }
 
+        createButton.textContent = "CREANDO CUENTA...";
 
-        // Generar número disponible
+        formMessage.textContent = "Procesando tu solicitud...";
 
         const accountNumber = await generateAccountNumber();
 
-
-        // Preparar los datos de la cuenta
-
-        const account = {
-
+        const newAccount = {
             userId: user.id,
-
             number: accountNumber,
-
             type: type,
-
             balance: 0,
-
             status: "active",
-
             createdAt: new Date().toISOString()
-
         };
 
+        const createdAccount = await createAccount(newAccount);
 
-        // Consumir la API existente de Danilo
-
-        await createAccount(account);
-
-
-        // Mostrar confirmación
-
-        await Swal.fire({
-
-            icon: "success",
-
-            title: "¡Cuenta creada correctamente!",
-
-            text: `Tu número de cuenta es ${accountNumber}`,
-
-            confirmButtonText: "Ver mis cuentas"
-
-        });
-
-
-        // Regresar al listado
+        await showMessage(
+            "success",
+            "¡Cuenta creada correctamente!",
+            `Tu número de cuenta es ${createdAccount?.number || accountNumber}`
+        );
 
         window.location.href = "./accounts.html";
 
@@ -164,33 +165,21 @@ form.addEventListener("submit", async (event) => {
 
         console.error(error);
 
-        await Swal.fire({
+        formMessage.textContent = "No se pudo crear la cuenta.";
 
-            icon: "error",
-
-            title: "No se pudo crear la cuenta",
-
-            text: error.message || "Inténtalo nuevamente."
-
-        });
+        await showMessage(
+            "error",
+            "Error al crear la cuenta",
+            error.message || "Inténtalo nuevamente."
+        );
 
     } finally {
 
+        isCreating = false;
         createButton.disabled = false;
+        createButton.textContent = "CREAR NUEVA CUENTA";
 
     }
-
 });
 
-
-// VERIFICAR SESIÓN Y HABILITAR FORMULARIO
-
-if (!user || user.id == null) {
-
-    window.location.href = "./login.html";
-
-} else {
-
-    createButton.disabled = false;
-
-}
+initialize();

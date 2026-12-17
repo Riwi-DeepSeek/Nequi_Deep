@@ -311,3 +311,91 @@ Fechas para probar la mayoría de edad en el formulario de registro (referencia:
 - Las contraseñas se guardan y se consultan en texto plano, y `getUserByCredentials` las envía en la URL. Es aceptable solo porque es un ejercicio con datos ficticios; un backend real debe usar contraseñas cifradas y un endpoint de autenticación propio.
 - JSON Server no valida los datos ni maneja transacciones: toda validación vive en el frontend.
 - No hay autenticación real en la API: cualquier cliente puede leer o modificar cualquier recurso.
+
+## Operaciones financieras — SCRUM-85
+
+### Endpoint
+
+POST /operations
+
+Permite realizar depósitos y retiros sobre cuentas propias
+habilitadas mediante una ruta personalizada de JSON Server.
+
+### Cuerpo de la solicitud
+
+```json
+{
+  "userId": 1,
+  "accountId": 1,
+  "type": "deposit",
+  "amount": 50000,
+  "operationId": "operacion-001"
+}
+```
+
+### Tipos permitidos
+
+| Tipo | Comportamiento |
+|---|---|
+| deposit | Incrementa el saldo |
+| withdrawal | Disminuye el saldo |
+
+### Reglas de negocio
+
+- La cuenta debe existir.
+- La cuenta debe pertenecer al usuario indicado.
+- La cuenta debe estar activa.
+- El monto debe ser un entero positivo en COP.
+- El retiro no puede superar el saldo.
+- El saldo resultante no puede ser negativo.
+- Cada operación genera un movimiento en transactions.
+- targetAccount es null para depósitos y retiros.
+
+### Prevención de duplicados
+
+Cada operación utiliza un identificador operationId.
+
+Los reintentos de una misma solicitud deben reutilizar
+este identificador.
+
+Cuando el identificador ya existe y los datos coinciden,
+el servidor devuelve el comprobante anterior sin realizar
+un nuevo movimiento.
+
+El campo operationId es adicional y opcional para los
+movimientos históricos creados antes de SCRUM-85.
+
+### Consistencia de datos
+
+El servidor prepara el nuevo estado de accounts y
+transactions antes de realizar una única escritura.
+
+Si la escritura falla, se restaura el estado anterior
+en memoria.
+
+El identificador de cada nuevo movimiento es generado
+por el servidor utilizando el mayor identificador existente
+más uno.
+
+### Respuestas HTTP
+
+| Código | Resultado |
+|---|---|
+| 200 | Operación previamente registrada |
+| 201 | Operación creada |
+| 400 | Datos inválidos |
+| 403 | Cuenta de otro usuario |
+| 404 | Cuenta inexistente |
+| 409 | Conflicto de saldo, estado o identificador |
+| 500 | Error de persistencia |
+
+### Limitaciones
+
+La aplicación utiliza JSON Server para una demostración
+académica con datos ficticios.
+
+La sesión del navegador y las verificaciones de propiedad
+no sustituyen un sistema de autenticación de servidor.
+
+Las rutas CRUD predeterminadas siguen disponibles para
+los demás módulos del prototipo.

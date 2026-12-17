@@ -61,7 +61,9 @@ status() {
 }
 
 echo "== Lectura =="
-check "GET /users devuelve los 4 usuarios semilla" 4 "$(curl -s "${BASE}/users" | count)"
+EXPECTED=$(node -p "require('./db.json').users.length")
+
+check "GET /users devuelve los usuarios semilla" "$EXPECTED" "$(curl -s "${BASE}/users" | count)"
 check "Login correcto (laura@correo.com / Demo1234*)" 1 "$(query_count --data-urlencode "email=laura@correo.com" --data-urlencode "password=Demo1234*")"
 check "Login con contraseña incorrecta devuelve lista vacía" 0 "$(query_count --data-urlencode "email=laura@correo.com" --data-urlencode "password=incorrecta")"
 check "Login con correo inexistente devuelve lista vacía" 0 "$(query_count --data-urlencode "email=nadie@correo.com" --data-urlencode "password=Demo1234*")"
@@ -77,7 +79,9 @@ check "GET /users/9999 devuelve 404" 404 "$(status "${BASE}/users/9999")"
 echo "== Creación =="
 NEW_USER='{"name":"Ana Pérez","document":"1000000005","birthDate":"2000-01-20","email":"ana+1@correo.com","phone":"3000000005","password":"Demo1234*","role":"client","createdAt":"2026-12-13T10:00:00Z"}'
 check "POST /users crea el usuario (201)" 201 "$(status -X POST "${BASE}/users" -H 'Content-Type: application/json' -d "${NEW_USER}")"
-check "El usuario creado recibe id 5" 5 "$(curl -s "${BASE}/users/5" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).id))')"
+NEXT_ID=$(node -p "Math.max(...require('./db.json').users.map(u => u.id)) + 1")
+
+check "El nuevo usuario recibe el siguiente id" 1 "$(query_count --data-urlencode "id=$NEXT_ID" --data-urlencode "email=ana+1@correo.com")"
 check "Correo con signo + se encuentra si se codifica" 1 "$(query_count --data-urlencode "email=ana+1@correo.com")"
 check "Correo con signo + SIN codificar no se encuentra (el + se vuelve espacio)" 0 "$(curl -s "${BASE}/users?email=ana+1@correo.com" | count)"
 check "El usuario nuevo puede iniciar sesión" 1 "$(query_count --data-urlencode "email=ana+1@correo.com" --data-urlencode "password=Demo1234*")"

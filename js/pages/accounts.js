@@ -49,8 +49,6 @@ function showAccounts(accounts) {
 
         // Estado de la cuenta
 
-        // Estado de la cuenta
-
         const status = card.querySelector(".account-status");
 
         if (account.status === "active") {

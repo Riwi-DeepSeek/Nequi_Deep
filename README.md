@@ -35,20 +35,44 @@ Se necesitan **dos cosas en marcha**: la API y un servidor para las páginas.
 
 **1. Levantar la API (JSON Server):**
 
+### Ejecutar la API
+
 ```bash
 npm start
 ```
 
-Queda disponible en `http://localhost:3000` (por ejemplo, `http://localhost:3000/users`). Usa los datos de `db.json`.
+La API utiliza JSON Server 0.17.4 mediante el archivo
+server/api.cjs.
 
-**2. Abrir las páginas:**
+Se conservan las rutas CRUD del proyecto y se añade
+POST /operations para depósitos y retiros.
 
-Las páginas usan ES Modules, que los navegadores no cargan al abrir el archivo directamente (`file://`). Hay que servirlas desde un servidor local:
+El servidor se ejecuta de manera predeterminada en el
+puerto 3000.
 
-- Con la extensión **Live Server** de VS Code: clic derecho en `pages/login.html` y *Open with Live Server*. El puerto 5501 ya está configurado en `.vscode/settings.json`.
-- O con cualquier servidor estático, por ejemplo `python3 -m http.server 5501` desde la raíz del proyecto.
+Si se modifica db.json manualmente, se debe reiniciar
+el servidor para cargar los cambios externos.
 
-Después abre `http://localhost:5501/pages/login.html`.
+### Pruebas automatizadas
+
+```bash
+npm run test:auth
+```
+
+Ejecuta las pruebas CRUD de autenticación.
+
+```bash
+npm run test:operations
+```
+
+Ejecuta las pruebas de integración de depósitos y retiros
+utilizando una base de datos temporal.
+
+```bash
+npm test
+```
+
+Ejecuta ambas baterías de pruebas.
 
 ### Comandos disponibles
 

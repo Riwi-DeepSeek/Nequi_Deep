@@ -91,12 +91,7 @@
             </div>
         </header>
 
-        <div class="hidden items-center gap-4 px-8 pt-6 lg:flex">
-            <label class="relative flex-1">
-                <span class="sr-only">Buscar</span>
-                <svg class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-texto-secundario" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
-                <input type="search" id="dashboard-search" placeholder="Buscar..." class="input-field max-w-xl rounded-full pl-12">
-            </label>
+        <div class="hidden items-center justify-end gap-4 px-8 pt-6 lg:flex">
             <button type="button" class="relative rounded-full p-2 text-texto-principal hover:bg-white" aria-label="Notificaciones">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
             </button>
@@ -210,42 +205,6 @@
                 </ul>
             </section>
 
-            <section aria-labelledby="accounts-title" aria-live="polite">
-                <div class="mb-3 flex items-center justify-between gap-4 px-2">
-                    <h2 id="accounts-title" class="text-h3 font-bold">Tus cuentas</h2>
-                    <a href="./accounts.html" class="whitespace-nowrap text-small font-bold text-acento hover:underline">Ver todas →</a>
-                </div>
-
-                <div id="accounts-loading" class="flex gap-4" hidden>
-                    <div class="card h-32 w-64 shrink-0 animate-pulse"></div>
-                    <div class="card h-32 w-64 shrink-0 animate-pulse"></div>
-                </div>
-
-                <div id="accounts-empty" class="card rounded-[1.5rem] text-center" hidden>
-                    <p class="font-bold">Aún no tienes cuentas.</p>
-                    <p class="mb-4 text-small text-texto-secundario">Abre tu primera cuenta para empezar.</p>
-                    <a href="./accounts.html" class="btn btn-primary">Abrir cuenta</a>
-                </div>
-
-                <div id="accounts-error" class="card rounded-[1.5rem] text-center" role="alert" hidden>
-                    <p class="font-bold text-error">No pudimos cargar tus cuentas.</p>
-                    <p class="mb-4 text-small text-texto-secundario">Revisa tu conexión e inténtalo de nuevo.</p>
-                    <button type="button" id="accounts-retry" class="btn btn-outline">Reintentar</button>
-                </div>
-
-                <ul id="accounts-list" class="flex snap-x gap-4 overflow-x-auto px-1 pb-2"></ul>
-
-                <template id="account-card-template">
-                    <li class="card flex w-64 shrink-0 snap-start flex-col gap-2 rounded-[1.5rem] border-l-4 border-l-acento">
-                        <div class="flex items-center justify-between gap-2">
-                            <span data-field="type" class="font-bold">Ahorros</span>
-                            <span data-field="status" class="badge badge-success">Activa</span>
-                        </div>
-                        <span data-field="number" class="text-small text-texto-secundario">**** 0000</span>
-                        <span data-field="balance" class="text-h3 font-extrabold">$ 0</span>
-                    </li>
-                </template>
-            </section>
 
             <section class="card rounded-[1.5rem]" aria-labelledby="movements-title" aria-live="polite">
                 <div class="mb-2 flex items-center justify-between gap-4">

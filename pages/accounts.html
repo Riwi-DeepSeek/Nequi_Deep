@@ -1,37 +1,51 @@
-
 <!DOCTYPE html>
 <html lang="es">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../css/output.css">
+
     <title>Nequi Deep | Mis cuentas</title>
+
+    <link rel="stylesheet" href="../css/output.css">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/icon?family=Material+Icons">
 </head>
 
 <body class="min-h-screen flex flex-col">
 
     <header class="navbar">
 
-        <a href="#" class="navbar-brand">
+        <a href="./dashboard.html" class="navbar-brand">
             Nequi<span style="color: var(--color-acento)"> Deep</span>
         </a>
 
         <a href="./account-create.html"
-            class="btn btn-primary btn-add-account"
-            aria-label="Nueva cuenta">
+           class="btn btn-primary btn-add-account"
+           aria-label="Nueva cuenta">
 
-                <span aria-hidden="true">+</span>
+            <span aria-hidden="true">+</span>
 
-                <span class="btn-add-account-label">
-                    Nueva cuenta
-                </span>
+            <span class="btn-add-account-label">
+                Nueva cuenta
+            </span>
 
         </a>
 
     </header>
 
-    <main class="container flex-1 py-8 md:py-12 mt-5">
+    <main class="container flex-1 py-8 md:py-12">
+
+        <a href="./dashboard.html"
+           class="nav-link inline-flex items-center gap-2 mb-6">
+
+            <span class="material-icons" aria-hidden="true">
+                arrow_back
+            </span>
+
+            Volver al inicio
+
+        </a>
 
         <section>
 
@@ -47,14 +61,36 @@
 
             </div>
 
-            <!-- CONTENEDOR DE CUENTAS -->
+            <p id="accounts-loading"
+               class="card text-center text-texto-secundario"
+               role="status"
+               hidden>
+
+                Cargando cuentas...
+
+            </p>
+
+            <p id="accounts-empty"
+               class="card text-center text-texto-secundario"
+               hidden>
+
+                Todavía no tienes cuentas registradas.
+
+            </p>
+
+            <p id="accounts-error"
+               class="card text-center text-error"
+               role="alert"
+               hidden>
+
+                No se pudieron cargar las cuentas.
+
+            </p>
 
             <div id="accounts-list"
                  class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
 
             </div>
-
-            <!-- COMPONENTE REUTILIZABLE -->
 
             <template id="account-template">
 
@@ -96,43 +132,15 @@
 
                         Ver detalle
 
+                        <span class="material-icons" aria-hidden="true">
+                            arrow_forward
+                        </span>
+
                     </a>
 
                 </article>
 
             </template>
-
-            <!-- ESTADO DE CARGA -->
-
-            <p id="accounts-loading"
-               class="card text-center text-texto-secundario"
-               role="status"
-               hidden>
-
-                Cargando cuentas...
-
-            </p>
-
-            <!-- ESTADO VACÍO -->
-
-            <p id="accounts-empty"
-               class="card text-center text-texto-secundario"
-               hidden>
-
-                Todavía no tienes cuentas registradas.
-
-            </p>
-
-            <!-- ESTADO DE ERROR -->
-
-            <p id="accounts-error"
-               class="card text-center text-error"
-               role="alert"
-               hidden>
-
-                No se pudieron cargar las cuentas.
-
-            </p>
 
         </section>
 
