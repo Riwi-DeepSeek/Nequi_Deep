@@ -1158,6 +1158,21 @@
   .disabled\:opacity-50:disabled {
     opacity: 50%;
   }
+  .has-checked\:border-acento:has(:checked) {
+    border-color: var(--color-acento);
+  }
+  .has-checked\:bg-\[\#FCE4F1\]:has(:checked) {
+    background-color: #FCE4F1;
+  }
+  .has-checked\:text-acento:has(:checked) {
+    color: var(--color-acento);
+  }
+  .has-disabled\:cursor-not-allowed:has(:disabled) {
+    cursor: not-allowed;
+  }
+  .has-disabled\:opacity-60:has(:disabled) {
+    opacity: 60%;
+  }
   @media (width >= 40rem) {
     .sm\:col-span-2 {
       grid-column: span 2 / span 2;

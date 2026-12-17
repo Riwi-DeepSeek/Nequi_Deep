@@ -443,3 +443,56 @@ no sustituyen un sistema de autenticación de servidor.
 
 Las rutas CRUD predeterminadas siguen disponibles para
 los demás módulos del prototipo.
+
+## Transferencias — SCRUM-73
+
+### Endpoint
+
+POST /transfers
+
+Mueve plata de una cuenta propia activa a otra cuenta activa (propia o de otra persona) en **una sola escritura**: se guardan los dos saldos y los dos movimientos, o no se guarda nada.
+
+### Cuerpo de la solicitud
+
+```json
+{
+  "userId": 1,
+  "fromAccountId": 1,
+  "toAccountNumber": "4003456789",
+  "amount": 50000,
+  "description": "Pago almuerzo",
+  "operationId": "3f1c2b9e-..."
+}
+```
+
+- `toAccountNumber`: número de 10 dígitos de la cuenta destino.
+- `description`: opcional, máximo 60 caracteres.
+
+### Movimientos que crea
+
+| Cuenta | type | targetAccount | operationId |
+|---|---|---|---|
+| Origen | `transfer_sent` | número de la cuenta destino | el enviado |
+| Destino | `transfer_received` | número de la cuenta origen | el enviado + `-in` |
+
+Sin descripción se usa "Transferencia entre mis cuentas" (mismo dueño) o "Transferencia enviada" / "Transferencia recibida".
+
+### Reintentos
+
+Igual que en `/operations`: si el `operationId` ya existe con los mismos datos, se devuelve el comprobante anterior (200) sin mover plata otra vez; con otros datos responde 409.
+
+### Respuestas HTTP
+
+| Código | Resultado |
+|---|---|
+| 200 | Transferencia previamente registrada |
+| 201 | Transferencia creada (devuelve el movimiento `transfer_sent`) |
+| 400 | Datos inválidos |
+| 403 | La cuenta de origen es de otro usuario |
+| 404 | Cuenta de origen o destino inexistente |
+| 409 | Saldo insuficiente, misma cuenta, cuenta no activa o identificador repetido |
+| 500 | Error de persistencia |
+
+### Vista (transfer.html)
+
+Si la petición queda sin respuesta (servidor caído o más de 15 s), el formulario se bloquea con los datos originales y "Reintentar" reenvía la misma transferencia con el mismo `operationId`. Lo mismo aplica en deposit.html y withdraw.html.

@@ -21,6 +21,7 @@ import {
     executeOperation,
     formatCOP,
 } from "../services/operationService.js";
+import { loadPending, savePending, isUncertain } from "../utils/pendingOperation.js";
 
 const TYPE = document.body.dataset.operation; // "deposit" o "withdrawal"
 
@@ -41,8 +42,7 @@ const ACCOUNT_TYPES = { savings: "Ahorros", checking: "Corriente" };
 const PINK = "#E5007D";
 const MOVEMENTS_LIMIT = 5;
 
-// La operación incierta se guarda en sessionStorage para que el bloqueo
-// siga aunque la persona recargue la página.
+// Clave de la operación incierta en sessionStorage (ver pendingOperation.js)
 const PENDING_KEY = `pendingOperation:${TYPE}`;
 
 const shortDate = new Intl.DateTimeFormat("es-CO", {
@@ -78,37 +78,10 @@ const elements = {
 
 let accounts = [];
 let isSending = false;
-let pending = loadPending(); // operación de resultado incierto, o null
-
-// ---------- Operación pendiente (resultado incierto) ----------
-
-function loadPending() {
-    try {
-        const saved = JSON.parse(sessionStorage.getItem(PENDING_KEY));
-        // Solo sirve si es de este usuario y de este tipo de operación
-        if (saved && saved.userId === user.id && saved.type === TYPE) {
-            return Object.freeze(saved);
-        }
-    } catch {
-        // Si está dañada, se ignora
-    }
-    sessionStorage.removeItem(PENDING_KEY);
-    return null;
-}
-
-function savePending(data) {
-    pending = data;
-    if (data) {
-        sessionStorage.setItem(PENDING_KEY, JSON.stringify(data));
-    } else {
-        sessionStorage.removeItem(PENDING_KEY);
-    }
-}
-
-// Error sin respuesta del servidor (status null) o puerta de enlace caída:
-// no sabemos si la operación se guardó.
-function isUncertain(error) {
-    return error?.name === "ApiError" && (error.status === null || error.status >= 502);
+// Operación de resultado incierto, o null
+let pending = loadPending(PENDING_KEY, user.id);
+if (pending && pending.type !== TYPE) {
+    pending = savePending(PENDING_KEY, null);
 }
 
 // ---------- Pintar el formulario ----------
@@ -250,7 +223,7 @@ export async function handleOperation(type, accountId, input) {
         const receipt = await executeOperation(data);
 
         // Éxito (201 nueva o 200 ya registrada): se libera el formulario
-        savePending(null);
+        pending = savePending(PENDING_KEY, null);
         elements.amount.value = "";
         isSending = false;
         renderFormState();
@@ -268,10 +241,10 @@ export async function handleOperation(type, accountId, input) {
     } catch (error) {
         if (isUncertain(error)) {
             // No sabemos si se aplicó: guardar y bloquear
-            savePending(data);
+            pending = savePending(PENDING_KEY, data);
         } else {
             // El servidor respondió que NO se hizo: se puede corregir y volver a intentar
-            savePending(null);
+            pending = savePending(PENDING_KEY, null);
             showError(error.message);
         }
         return null;
