@@ -1,9 +1,14 @@
 import { getUserById, getUserByPhone, updateUser } from "../api.js";
 import { getSession } from "../services/authService.js";
+// SCRUM-90: guard compartido de sesión
+import { requireAuth } from "../utils/guard.js";
 import {
     normalizeName, validateName, validatePhone,
     validatePassword, validatePasswordConfirmation
 } from "../utils/validations.js";
+
+// SCRUM-90: sin sesión válida, requireAuth manda al login y el resto no se ejecuta
+await requireAuth();
 
 const field = id => document.getElementById(id);
 const session = getSession();
@@ -119,6 +124,17 @@ passwordForm.addEventListener("submit", async event => {
         showPasswordError(message || "La nueva contraseña debe ser diferente de la actual.");
         return;
     }
+
+    // SCRUM-90: confirmar con SweetAlert antes de cambiar la contraseña
+    const confirmation = await Swal.fire({
+        icon: "question",
+        title: "¿Cambiar contraseña?",
+        text: "La próxima vez que inicies sesión usarás la nueva contraseña.",
+        showCancelButton: true,
+        confirmButtonText: "Cambiar",
+        cancelButtonText: "Cancelar"
+    });
+    if (!confirmation.isConfirmed || !hasActiveSession()) return;
 
     passwordButton.disabled = true;
     showPasswordError("");
