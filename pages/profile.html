@@ -5,53 +5,48 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <title>Nequi Deep | Mi perfil</title>
+
     <link rel="stylesheet" href="../css/output.css">
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-    <title>Nequi Deep | Mi perfil</title>
 </head>
 
-<body class="bg-gray-100 min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col">
 
-    <!-- ENCABEZADO -->
+    <header class="navbar">
 
-    <header class="bg-white border-b p-4 md:p-6">
-
-        <h1 class="text-xl md:text-2xl font-bold">
-            Nequi Deep
-        </h1>
+        <a href="./dashboard.html" class="navbar-brand">
+            Nequi<span style="color: var(--color-acento)"> Deep</span>
+        </a>
 
     </header>
 
+    <main class="container flex-1 py-8 md:py-12">
 
-    
+        <a href="./dashboard.html"
+           class="nav-link inline-flex items-center gap-2 mb-6">
 
-    <main class="w-full min-w-0 max-w-4xl mx-auto flex-1 p-4 sm:p-6 lg:p-8">
+            <span aria-hidden="true">←</span>
 
-       
+            Volver al inicio
 
-       <a href="./dashboard.html"
-        class="inline-block mb-6 text-sm md:text-base font-semibold hover:underline">
+        </a>
 
-        ← Volver al inicio
+        <div class="mb-8">
 
-       </a>
+            <h2 class="text-h1 font-extrabold mb-2">
+                Mi perfil
+            </h2>
 
-       
-        <h2 class="text-2xl md:text-3xl font-bold mb-2">
-            Mi perfil
-        </h2>
+            <p class="text-texto-secundario text-body">
+                Consulta y administra tu información personal.
+            </p>
 
-        <p class="text-sm md:text-base text-gray-600 mb-6">
-            Consulta y administra tu información personal.
-        </p>
-
-
-        <!-- Estado de carga -->
+        </div>
 
         <p id="profile-loading"
-           class="text-center p-4"
+           class="card text-center text-texto-secundario"
            role="status"
            hidden>
 
@@ -59,11 +54,8 @@
 
         </p>
 
-
-        <!-- Estado de error -->
-
         <p id="profile-error"
-           class="text-center text-red-700 p-4"
+           class="card text-center text-error"
            role="alert"
            hidden>
 
@@ -71,20 +63,11 @@
 
         </p>
 
-
-        <!-- CONTENEDOR DEL PERFIL -->
-
         <div id="profile-content" class="w-full min-w-0" hidden>
 
+            <section class="card mb-6">
 
-            <!-- PRESENTACIÓN DEL USUARIO -->
-
-            <section class="w-full min-w-0 bg-white rounded-2xl border p-4 sm:p-6 lg:p-8 mb-6">
-
-                <div class="flex flex-col sm:flex-row items-center gap-3 md:gap-5">
-
-
-                    <!-- Inicial del usuario -->
+                <div class="flex flex-col sm:flex-row items-center gap-4 md:gap-5">
 
                     <div id="profile-initial"
                          class="w-16 h-16 md:w-20 md:h-20 rounded-full
@@ -97,17 +80,14 @@
 
                     </div>
 
-
-                    <!-- Nombre y correo -->
-
                     <div class="w-full min-w-0 text-center sm:text-left">
 
                         <h3 id="profile-name"
-                            class="text-xl md:text-2xl font-bold break-words">
+                            class="text-h3 font-bold break-words">
                         </h3>
 
                         <p id="profile-email"
-                           class="text-sm md:text-base text-gray-500 break-all">
+                           class="text-texto-secundario text-small break-all">
                         </p>
 
                     </div>
@@ -116,35 +96,25 @@
 
             </section>
 
+            <section class="card mb-6">
 
-            <!-- INFORMACIÓN PERSONAL -->
-
-            <section class="w-full min-w-0 bg-white rounded-2xl
-                            border p-4 sm:p-6 lg:p-8 mb-6">
-
-                <h3 class="text-lg md:text-xl font-semibold mb-5">
-
+                <h3 class="text-h3 font-bold mb-2">
                     Información personal
-
                 </h3>
 
-
-                <!-- Formulario de información personal -->
+                <p class="text-texto-secundario text-small mb-5">
+                    Puedes editar tu nombre y tu celular.
+                    Los demás datos son de solo lectura.
+                </p>
 
                 <form id="profile-form" method="post">
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
 
-
-                        <!-- Nombre completo -->
-
                         <div class="flex flex-col gap-2 min-w-0">
 
-                            <label for="name"
-                                   class="text-sm md:text-base font-medium">
-
+                            <label for="name" class="font-medium text-small">
                                 Nombre completo
-
                             </label>
 
                             <input type="text"
@@ -156,68 +126,47 @@
 
                         </div>
 
-
-                        <!-- Documento de identidad -->
-
                         <div class="flex flex-col gap-2 min-w-0">
 
-                            <label for="document"
-                                   class="text-sm md:text-base font-medium">
-
+                            <label for="document" class="font-medium text-small">
                                 Documento de identidad
-
                             </label>
 
                             <input type="text"
                                    id="document"
                                    name="document"
-                                   class="w-full min-w-0 border rounded-xl
-                                          p-3 text-base bg-gray-100"
+                                   class="w-full min-w-0 border rounded-xl p-3 text-base bg-gray-100"
                                    readonly>
 
-                            <p class="text-xs text-gray-500">
-
+                            <p class="text-xs text-texto-secundario">
                                 Este dato no se puede modificar.
-
                             </p>
 
                         </div>
 
-
-                        <!-- Fecha de nacimiento -->
-
                         <div class="flex flex-col gap-2 min-w-0">
 
-                            <label for="birthDate"
-                                   class="text-sm md:text-base font-medium">
-
+                            <label for="birthDate" class="font-medium text-small">
                                 Fecha de nacimiento
-
                             </label>
 
                             <input type="date"
                                    id="birthDate"
                                    name="birthDate"
-                                   class="w-full min-w-0 border rounded-xl
-                                          p-3 text-base bg-gray-100"
+                                   class="w-full min-w-0 border rounded-xl p-3 text-base bg-gray-100"
                                    readonly>
 
                         </div>
 
-
-                        <!-- Número de celular -->
-
                         <div class="flex flex-col gap-2 min-w-0">
 
-                            <label for="phone"
-                                   class="text-sm md:text-base font-medium">
-
+                            <label for="phone" class="font-medium text-small">
                                 Número de celular
-
                             </label>
 
                             <input type="tel"
                                    id="phone"
+                                   inputmode="numeric"
                                    name="phone"
                                    autocomplete="tel"
                                    class="w-full min-w-0 border rounded-xl p-3 text-base"
@@ -225,16 +174,10 @@
 
                         </div>
 
-
-                        <!-- Correo electrónico -->
-
                         <div class="flex flex-col gap-2 min-w-0 md:col-span-2">
 
-                            <label for="email"
-                                   class="text-sm md:text-base font-medium">
-
+                            <label for="email" class="font-medium text-small">
                                 Correo electrónico
-
                             </label>
 
                             <input type="email"
@@ -248,18 +191,9 @@
 
                     </div>
 
-
-                    <!-- Botón guardar cambios -->
-
                     <button type="submit"
                             id="save-profile-button"
-                            class="w-full sm:w-auto mt-6
-                                   bg-purple-950 text-white
-                                   rounded-xl px-6 py-3
-                                   text-sm md:text-base font-semibold
-                                   hover:bg-purple-800
-                                   disabled:opacity-50
-                                   disabled:cursor-not-allowed"
+                            class="btn btn-primary w-full sm:w-auto mt-6"
                             disabled>
 
                         Guardar cambios
@@ -270,41 +204,24 @@
 
             </section>
 
+            <section class="card">
 
-            <!-- SEGURIDAD -->
-
-            <section class="w-full min-w-0 bg-white rounded-2xl
-                            border p-4 sm:p-6 lg:p-8">
-
-                <h3 class="text-lg md:text-xl font-semibold mb-2">
-
+                <h3 class="text-h3 font-bold mb-2">
                     Seguridad
-
                 </h3>
 
-                <p class="text-sm md:text-base text-gray-500 mb-5">
-
+                <p class="text-texto-secundario text-small mb-5">
                     Actualiza la contraseña de tu cuenta.
-
                 </p>
-
-
-                <!-- Formulario de cambio de contraseña -->
 
                 <form id="password-form"
                       method="post"
                       class="flex flex-col gap-4 md:gap-6">
 
-
-                    <!-- Contraseña actual -->
-
                     <div class="flex flex-col gap-2 min-w-0">
 
-                        <label for="currentPassword"
-                               class="text-sm md:text-base font-medium">
-
+                        <label for="currentPassword" class="font-medium text-small">
                             Contraseña actual
-
                         </label>
 
                         <input type="password"
@@ -317,20 +234,15 @@
 
                     </div>
 
-
-                    <!-- Nueva contraseña -->
-
                     <div class="flex flex-col gap-2 min-w-0">
 
-                        <label for="newPassword"
-                               class="text-sm md:text-base font-medium">
-
+                        <label for="newPassword" class="font-medium text-small">
                             Nueva contraseña
-
                         </label>
 
                         <input type="password"
                                id="newPassword"
+                               aria-describedby="password-help password-feedback"
                                name="newPassword"
                                placeholder="Ingresa tu nueva contraseña"
                                autocomplete="new-password"
@@ -339,16 +251,10 @@
 
                     </div>
 
-
-                    <!-- Confirmar nueva contraseña -->
-
                     <div class="flex flex-col gap-2 min-w-0">
 
-                        <label for="confirmPassword"
-                               class="text-sm md:text-base font-medium">
-
+                        <label for="confirmPassword" class="font-medium text-small">
                             Confirmar nueva contraseña
-
                         </label>
 
                         <input type="password"
@@ -362,26 +268,23 @@
                     </div>
 
                     <p id="password-feedback"
-                     class="text-sm text-red-600"
-                      role="status"
-                     hidden>
+                       class="text-sm text-red-600"
+                       role="status"
+                       hidden>
                     </p>
 
-                    <p class="text-sm text-gray-500">
-                    La funcionalidad de cambio de contraseña
-                    estará disponible cuando se conecte el servicio.
+                    <p id="password-help"
+                       class="text-texto-secundario text-small">
+
+                        Usa de 8 a 128 caracteres con mayúscula,
+                        minúscula, número y símbolo. Elige una contraseña
+                        distinta de la actual y evita las contraseñas comunes.
+
                     </p>
-                    <!-- Botón cambiar contraseña -->
 
                     <button type="submit"
                             id="change-password-button"
-                            class="w-full sm:w-auto sm:self-start
-                                   bg-purple-950 text-white
-                                   rounded-xl px-6 py-3
-                                   text-sm md:text-base font-semibold
-                                   hover:bg-purple-800
-                                   disabled:opacity-50
-                                   disabled:cursor-not-allowed"
+                            class="btn btn-primary w-full sm:w-auto sm:self-start"
                             disabled>
 
                         Cambiar contraseña
@@ -396,17 +299,11 @@
 
     </main>
 
-
-    <!-- PIE DE PÁGINA -->
-
-    <footer class="text-center p-4 text-xs md:text-sm text-gray-500">
+    <footer class="text-center p-5 text-texto-secundario text-small">
 
         <p>Nequi Deep | Proyecto académico 2026</p>
 
     </footer>
-
-
-    <!-- CONEXIÓN CON JAVASCRIPT -->
 
     <script type="module" src="../js/pages/profile.js"></script>
 
