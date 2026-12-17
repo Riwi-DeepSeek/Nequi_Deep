@@ -32,7 +32,7 @@ async function request(path, { method = "GET", body, errorMessage, timeoutMs } =
 
   if (!response.ok) {
   // Recuperar los errores específicos de operaciones
-    if (path === "/operations") {
+    if (path === "/operations" || path === "/transfers") {
       const detail = await response.json().catch(() => null);
 
       throw new ApiError(
@@ -252,6 +252,18 @@ export function deleteGoal(id) {
 // queda incierto y la vista lo reintenta con el mismo operationId.
 export function createOperation(data) {
   return requestData("/operations", {
+    method: "POST",
+    body: data,
+    timeoutMs: 15000,
+  });
+}
+
+/* ---------- Transferencias ---------- */
+
+// Transferir de una cuenta propia a otra cuenta (propia o de otra persona).
+// Igual que createOperation: 15 s máximo y reintento con el mismo operationId.
+export function createTransfer(data) {
+  return requestData("/transfers", {
     method: "POST",
     body: data,
     timeoutMs: 15000,

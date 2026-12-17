@@ -293,6 +293,297 @@ function createApi(file) {
     });
 
 
+    // ==================================================
+    // TRANSFERENCIAS (SCRUM-73)
+    // ==================================================
+    //
+    // Mueve plata de una cuenta propia a otra cuenta (propia o de otra
+    // persona) en UNA sola escritura: o se guardan los dos saldos y los
+    // dos movimientos, o no se guarda nada.
+    //
+    // Igual que en /operations, el operationId evita cobrar dos veces
+    // si el cliente reintenta una transferencia de resultado incierto.
+
+    app.post("/transfers", (req, res) => {
+        const {
+            userId,
+            fromAccountId,
+            toAccountNumber,
+            amount,
+            operationId,
+            description,
+        } = req.body || {};
+
+
+        // ----------------------------------------------
+        // FUNCIONES AUXILIARES
+        // ----------------------------------------------
+
+        const fail = (status, message) => {
+            return res.status(status).json({
+                message,
+            });
+        };
+
+        const positive = value => {
+            return Number.isSafeInteger(value) && value > 0;
+        };
+
+
+        // ----------------------------------------------
+        // VALIDAR DATOS RECIBIDOS
+        // ----------------------------------------------
+
+        if (
+            !positive(userId) ||
+            !positive(fromAccountId) ||
+            typeof toAccountNumber !== "string" ||
+            !/^[0-9]{10}$/.test(toAccountNumber) ||
+            typeof operationId !== "string" ||
+            !/^[a-zA-Z0-9_-]{8,80}$/.test(operationId)
+        ) {
+            return fail(
+                400,
+                "Datos de transferencia inválidos."
+            );
+        }
+
+        if (!positive(amount)) {
+            return fail(
+                400,
+                "Ingresa pesos enteros mayores a cero."
+            );
+        }
+
+        // La descripción es opcional: máximo 60 caracteres
+        const note = typeof description === "string"
+            ? description.trim()
+            : "";
+
+        if (note.length > 60) {
+            return fail(
+                400,
+                "La descripción puede tener máximo 60 caracteres."
+            );
+        }
+
+
+        // ----------------------------------------------
+        // CONSULTAR DATOS ACTUALES
+        // ----------------------------------------------
+
+        const state = db.getState();
+
+        const origin = state.accounts.find(
+            account => account.id === fromAccountId
+        );
+
+        if (!origin) {
+            return fail(
+                404,
+                "La cuenta de origen no existe."
+            );
+        }
+
+        if (
+            origin.userId !== userId ||
+            !state.users.some(user => user.id === userId)
+        ) {
+            return fail(
+                403,
+                "Solo puedes transferir desde tus propias cuentas."
+            );
+        }
+
+
+        // ----------------------------------------------
+        // EVITAR TRANSFERENCIAS DUPLICADAS
+        // ----------------------------------------------
+
+        const previous = state.transactions.find(
+            transaction =>
+                transaction.operationId === operationId
+        );
+
+        if (previous) {
+            if (
+                previous.type !== "transfer_sent" ||
+                previous.accountId !== fromAccountId ||
+                previous.targetAccount !== toAccountNumber ||
+                previous.amount !== amount
+            ) {
+                return fail(
+                    409,
+                    "Ese identificador corresponde a otra operación."
+                );
+            }
+
+            // Devolver el comprobante anterior sin mover plata otra vez
+            return res.status(200).json(previous);
+        }
+
+
+        // ----------------------------------------------
+        // VALIDAR CUENTA DESTINO
+        // ----------------------------------------------
+
+        const target = state.accounts.find(
+            account => account.number === toAccountNumber
+        );
+
+        if (!target) {
+            return fail(
+                404,
+                "No encontramos una cuenta con ese número."
+            );
+        }
+
+        if (target.id === origin.id) {
+            return fail(
+                409,
+                "No puedes transferir a la misma cuenta."
+            );
+        }
+
+        if (origin.status !== "active") {
+            return fail(
+                409,
+                "Tu cuenta de origen no está habilitada."
+            );
+        }
+
+        if (target.status !== "active") {
+            return fail(
+                409,
+                "La cuenta destino no puede recibir dinero."
+            );
+        }
+
+
+        // ----------------------------------------------
+        // CALCULAR NUEVOS SALDOS
+        // ----------------------------------------------
+
+        if (
+            !Number.isSafeInteger(origin.balance) ||
+            !Number.isSafeInteger(target.balance)
+        ) {
+            return fail(
+                409,
+                "Saldo de la cuenta inválido."
+            );
+        }
+
+        const originAfter = origin.balance - amount;
+        const targetAfter = target.balance + amount;
+
+        if (originAfter < 0) {
+            return fail(
+                409,
+                "Saldo insuficiente."
+            );
+        }
+
+        if (!Number.isSafeInteger(targetAfter)) {
+            return fail(
+                400,
+                "Monto demasiado alto."
+            );
+        }
+
+
+        // ----------------------------------------------
+        // CONSTRUIR LOS DOS MOVIMIENTOS
+        // ----------------------------------------------
+
+        const lastId = state.transactions.reduce(
+            (max, transaction) => {
+                return Math.max(max, transaction.id);
+            },
+            0
+        );
+
+        const date = new Date().toISOString();
+
+        const sameOwner = origin.userId === target.userId;
+
+        const sent = {
+            id: lastId + 1,
+            operationId,
+            accountId: origin.id,
+            type: "transfer_sent",
+            amount,
+            balanceAfter: originAfter,
+            description: note || (sameOwner
+                ? "Transferencia entre mis cuentas"
+                : "Transferencia enviada"),
+            targetAccount: target.number,
+            date,
+        };
+
+        const received = {
+            id: lastId + 2,
+            operationId: `${operationId}-in`,
+            accountId: target.id,
+            type: "transfer_received",
+            amount,
+            balanceAfter: targetAfter,
+            description: note || (sameOwner
+                ? "Transferencia entre mis cuentas"
+                : "Transferencia recibida"),
+            targetAccount: origin.number,
+            date,
+        };
+
+
+        // ----------------------------------------------
+        // PREPARAR NUEVO ESTADO Y GUARDAR UNA SOLA VEZ
+        // ----------------------------------------------
+
+        const next = {
+            ...state,
+
+            accounts: state.accounts.map(account => {
+                if (account.id === origin.id) {
+                    return { ...account, balance: originAfter };
+                }
+
+                if (account.id === target.id) {
+                    return { ...account, balance: targetAfter };
+                }
+
+                return account;
+            }),
+
+            transactions: [
+                ...state.transactions,
+                sent,
+                received,
+            ],
+        };
+
+        try {
+            db.setState(next).write();
+
+        } catch {
+            // Restaurar el estado anterior en memoria
+            db.setState(state);
+
+            return fail(
+                500,
+                "No se pudo guardar la transferencia."
+            );
+        }
+
+
+        // ----------------------------------------------
+        // RESPONDER CON EL COMPROBANTE DEL QUE ENVÍA
+        // ----------------------------------------------
+
+        return res.status(201).json(sent);
+    });
+
+
     // Conservar las rutas existentes de JSON Server
     app.use(router);
 

@@ -11,9 +11,10 @@
     "api": "node server/api.cjs",
     "css": "tailwindcss -i ./css/input.css -o ./css/output.css --watch",
     "css:build": "tailwindcss -i ./css/input.css -o ./css/output.css",
-    "test": "npm run test:auth && npm run test:operations",
+    "test": "npm run test:auth && npm run test:operations && npm run test:transfers",
     "test:auth": "bash tests/auth-crud.sh",
-    "test:operations": "node --test tests/operations.test.cjs"
+    "test:operations": "node --test tests/operations.test.cjs",
+    "test:transfers": "node --test tests/transfers.test.cjs"
 },
   "repository": {
     "type": "git",
