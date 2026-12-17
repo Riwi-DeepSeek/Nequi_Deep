@@ -1,5 +1,14 @@
 import { getUserById, updateUser } from "../api.js";
 import { getSession } from "../services/authService.js";
+// SCRUM-90: guard de sesión y validaciones de contraseña fuerte (las mismas del registro)
+import { requireAuth } from "../utils/guard.js";
+import {
+    validatePassword,
+    validatePasswordConfirmation,
+} from "../utils/validations.js";
+
+// SCRUM-90: sin sesión válida, requireAuth manda al login y el resto no se ejecuta
+await requireAuth();
 
 
 // ELEMENTOS DEL HTML
@@ -90,6 +99,10 @@ async function loadProfile() {
         // Habilitar el botón de guardar
 
         saveButton.disabled = false;
+
+        // SCRUM-90: habilitar también el cambio de contraseña
+
+        document.getElementById("change-password-button").disabled = false;
 
     } catch (error) {
 
@@ -288,13 +301,188 @@ newPassword.addEventListener("input", validatePasswords);
 confirmPassword.addEventListener("input", validatePasswords);
 
 
-// EVITAR ENVÍOS SIN CONEXIÓN AL SERVICIO
+// ======================================================
+// SCRUM-90: CAMBIAR CONTRASEÑA
+// ======================================================
 
-passwordForm.addEventListener("submit", (event) => {
+const changePasswordButton = document.getElementById("change-password-button");
+
+
+// Mostrar un error debajo de los campos y poner el foco donde está el problema
+
+function showPasswordError(message, input) {
+
+    passwordFeedback.textContent = message;
+
+    passwordFeedback.hidden = false;
+
+    input.focus();
+
+}
+
+
+passwordForm.addEventListener("submit", async (event) => {
 
     event.preventDefault();
 
+    const session = getSession();
+
+    if (!session || session.id == null) {
+
+        window.location.href = "./login.html";
+
+        return;
+
+    }
+
+    const current = currentPassword.value;
+    const next = newPassword.value;
+    const confirmation = confirmPassword.value;
+
+
+    // 1. Validaciones locales (no necesitan ir al servidor)
+
+    if (!current) {
+
+        showPasswordError("Ingresa tu contraseña actual.", currentPassword);
+
+        return;
+
+    }
+
+    // Reutilizamos las reglas de contraseña fuerte del registro
+    const strengthError = validatePassword(next);
+
+    if (strengthError) {
+
+        showPasswordError(strengthError, newPassword);
+
+        return;
+
+    }
+
+    const confirmationError = validatePasswordConfirmation(next, confirmation);
+
+    if (confirmationError) {
+
+        showPasswordError(confirmationError, confirmPassword);
+
+        return;
+
+    }
+
+    if (next === current) {
+
+        showPasswordError(
+            "La nueva contraseña debe ser diferente a la actual.",
+            newPassword
+        );
+
+        return;
+
+    }
+
+    passwordFeedback.hidden = true;
+
+
+    // 2. Confirmar la acción con el usuario
+
+    const result = await Swal.fire({
+
+        icon: "question",
+
+        title: "¿Cambiar contraseña?",
+
+        text: "La próxima vez que inicies sesión usarás la nueva contraseña.",
+
+        showCancelButton: true,
+
+        confirmButtonText: "Cambiar",
+
+        cancelButtonText: "Cancelar"
+
+    });
+
+    if (!result.isConfirmed) {
+
+        return;
+
+    }
+
+    changePasswordButton.disabled = true;
+
+    try {
+
+        // 3. Verificar que la contraseña actual sea correcta.
+        // Se consulta el usuario por su id (no se pone la contraseña en la URL)
+        // y se compara con lo que escribió.
+
+        const user = await getUserById(session.id);
+
+        if (user.password !== current) {
+
+            await Swal.fire({
+
+                icon: "error",
+
+                title: "Contraseña incorrecta",
+
+                text: "La contraseña actual no es correcta.",
+
+                confirmButtonText: "Aceptar"
+
+            });
+
+            currentPassword.focus();
+
+            return;
+
+        }
+
+
+        // 4. Guardar solo el campo password con la función de api.js
+
+        await updateUser(session.id, { password: next });
+
+        passwordForm.reset();
+
+        await Swal.fire({
+
+            icon: "success",
+
+            title: "¡Contraseña actualizada!",
+
+            text: "Tu contraseña se cambió correctamente.",
+
+            confirmButtonText: "Aceptar"
+
+        });
+
+    } catch (error) {
+
+        console.error(error);
+
+        await Swal.fire({
+
+            icon: "error",
+
+            title: "No se pudo cambiar la contraseña",
+
+            text: error.message || "Inténtalo de nuevo más tarde.",
+
+            confirmButtonText: "Aceptar"
+
+        });
+
+    } finally {
+
+        changePasswordButton.disabled = false;
+
+    }
+
 });
+
+
 // EJECUTAR AL CARGAR LA PÁGINA
 
 loadProfile();
