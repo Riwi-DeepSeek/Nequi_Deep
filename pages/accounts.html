@@ -8,25 +8,36 @@
     <title>Nequi Deep | Mis cuentas</title>
 
     <link rel="stylesheet" href="../css/output.css">
-
     <link rel="stylesheet"
         href="https://fonts.googleapis.com/icon?family=Material+Icons">
 </head>
 
-<body class="bg-gray-100 min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col">
 
-    <header class="bg-white border-b p-4 md:p-6">
+    <header class="navbar">
 
-        <h1 class="text-xl md:text-2xl font-bold">
-            Nequi Deep
-        </h1>
+        <a href="./dashboard.html" class="navbar-brand">
+            Nequi<span style="color: var(--color-acento)"> Deep</span>
+        </a>
+
+        <a href="./account-create.html"
+           class="btn btn-primary btn-add-account"
+           aria-label="Nueva cuenta">
+
+            <span aria-hidden="true">+</span>
+
+            <span class="btn-add-account-label">
+                Nueva cuenta
+            </span>
+
+        </a>
 
     </header>
 
-    <main class="w-full max-w-6xl mx-auto flex-1 p-4 sm:p-6 lg:p-8">
+    <main class="container flex-1 py-8 md:py-12">
 
         <a href="./dashboard.html"
-            class="inline-flex items-center gap-2 text-purple-950 font-semibold mb-6 hover:underline">
+           class="nav-link inline-flex items-center gap-2 mb-6">
 
             <span class="material-icons" aria-hidden="true">
                 arrow_back
@@ -38,95 +49,86 @@
 
         <section>
 
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+            <div class="mb-8">
 
-                <div>
+                <h2 class="text-h1 font-extrabold mb-2">
+                    Mis cuentas
+                </h2>
 
-                    <h2 class="text-2xl md:text-3xl font-bold mb-2">
-                        Mis cuentas
-                    </h2>
-
-                    <p class="text-sm md:text-base text-gray-600">
-                        Consulta y administra tus cuentas bancarias.
-                    </p>
-
-                </div>
-
-                <a href="./account-create.html"
-                    class="inline-flex justify-center items-center gap-2 bg-purple-950 text-white rounded-xl px-5 py-3 font-semibold hover:bg-purple-800 transition-colors">
-
-                    <span class="material-icons" aria-hidden="true">
-                        add
-                    </span>
-
-                    Nueva cuenta
-
-                </a>
+                <p class="text-texto-secundario text-body">
+                    Consulta y administra tus cuentas bancarias.
+                </p>
 
             </div>
 
             <p id="accounts-loading"
-                class="text-center p-4"
-                role="status"
-                hidden>
+               class="card text-center text-texto-secundario"
+               role="status"
+               hidden>
 
                 Cargando cuentas...
 
             </p>
 
             <p id="accounts-empty"
-                class="text-center p-4 text-gray-600"
-                hidden>
+               class="card text-center text-texto-secundario"
+               hidden>
 
                 Todavía no tienes cuentas registradas.
 
             </p>
 
             <p id="accounts-error"
-                class="text-center p-4 text-red-700"
-                role="alert"
-                hidden>
+               class="card text-center text-error"
+               role="alert"
+               hidden>
 
                 No se pudieron cargar las cuentas.
 
             </p>
 
             <div id="accounts-list"
-                class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+                 class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
 
             </div>
 
             <template id="account-template">
 
-                <article
-                    class="w-full min-w-0 bg-white rounded-2xl border shadow-sm p-4 md:p-5">
+                <article class="card card-interactive w-full min-w-0">
 
                     <div class="flex flex-wrap justify-between items-center gap-2">
 
-                        <h3 class="account-type text-base md:text-lg font-semibold">
+                        <h3 class="account-type text-h3 font-bold">
                         </h3>
 
-                        <span
-                            class="account-status rounded-full px-3 py-1 text-xs md:text-sm">
+                        <span class="account-status badge">
                         </span>
 
                     </div>
 
-                    <p class="text-sm text-gray-500 mt-4">
-                        Número de cuenta
-                    </p>
+                    <div class="mt-5">
 
-                    <p class="account-number font-medium break-all">
-                    </p>
+                        <p class="text-texto-secundario text-small">
+                            Número de cuenta
+                        </p>
 
-                    <p class="text-sm text-gray-500 mt-5">
-                        Saldo de la cuenta
-                    </p>
+                        <p class="account-number font-semibold break-all mt-1">
+                        </p>
 
-                    <p class="account-balance text-2xl md:text-3xl font-bold break-words">
-                    </p>
+                    </div>
 
-                    <a class="account-link flex justify-center items-center gap-2 w-full text-center border border-purple-950 text-purple-950 rounded-lg p-3 mt-5 font-semibold hover:bg-purple-50 transition-colors">
+                    <div class="mt-5">
+
+                        <p class="text-texto-secundario text-small">
+                            Saldo de la cuenta
+                        </p>
+
+                        <p class="account-balance text-display font-extrabold break-words mt-1">
+                        </p>
+
+                    </div>
+
+                    <a class="account-link btn btn-outline w-full mt-6">
 
                         Ver detalle
 
@@ -144,7 +146,7 @@
 
     </main>
 
-    <footer class="text-center p-4 text-xs md:text-sm text-gray-500">
+    <footer class="text-center p-5 text-texto-secundario text-small">
 
         <p>Nequi Deep | Proyecto académico 2026</p>
 
