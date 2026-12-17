@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 
@@ -5,75 +6,69 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
     <title>Nequi Deep | Detalle de cuenta</title>
+
+    <link rel="stylesheet" href="../css/output.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 
-<body class="bg-gray-100 min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col">
 
-    <!-- Encabezado -->
+    <header class="navbar">
 
-    <header class="bg-white border-b p-4 md:p-6">
-
-        <h1 class="text-xl md:text-2xl font-bold">
-            Nequi Deep
-        </h1>
+        <a href="./dashboard.html" class="navbar-brand">
+            Nequi<span style="color: var(--color-acento)"> Deep</span>
+        </a>
 
     </header>
 
-    <!-- Contenido principal -->
-
-    <main class="w-full max-w-3xl mx-auto flex-1 p-4 sm:p-6 lg:p-8">
-
-        <!-- Regresar al listado -->
+    <main class="container flex-1 py-8 md:py-12">
 
         <a href="./accounts.html"
-           class="inline-block mb-6 text-sm md:text-base font-semibold hover:underline">
+           class="nav-link inline-flex items-center gap-2 mb-6">
 
-            ← Volver a mis cuentas
+            <span aria-hidden="true">←</span>
+
+            Volver a mis cuentas
 
         </a>
 
         <section>
 
-            <h2 class="text-2xl md:text-3xl font-bold mb-2">
-                Detalle de cuenta
-            </h2>
+            <div class="mb-8">
 
-            <p class="text-sm md:text-base text-gray-600 mb-6">
-                Consulta la información de tu cuenta bancaria.
-            </p>
+                <h2 class="text-h1 font-extrabold mb-2">
+                    Detalle de cuenta
+                </h2>
 
-            <!-- Tarjeta de detalle -->
+                <p class="text-texto-secundario text-body">
+                    Consulta la información de tu cuenta bancaria.
+                </p>
+
+            </div>
 
             <article id="account-detail"
-                     class="w-full min-w-0 bg-white rounded-2xl border shadow-sm p-4 sm:p-6 md:p-8"
+                     class="card w-full min-w-0"
                      hidden>
-
-                <!-- Saldo -->
 
                 <div class="border-b pb-5 md:pb-6">
 
-                    <p class="text-sm md:text-base text-gray-500">
+                    <p class="text-texto-secundario text-small">
                         Saldo de la cuenta
                     </p>
 
                     <p id="account-balance"
-                       class="text-3xl md:text-4xl font-bold mt-2 break-words">
+                       class="text-display font-extrabold mt-2 break-words">
                     </p>
 
                 </div>
 
-                <!-- Información de la cuenta -->
-
-                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6 mt-6">
-
-                    <!-- Tipo de cuenta -->
+                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-5 md:gap-6 mt-6">
 
                     <div class="min-w-0">
 
-                        <dt class="text-sm text-gray-500">
+                        <dt class="text-texto-secundario text-small">
                             Tipo de cuenta
                         </dt>
 
@@ -83,11 +78,9 @@
 
                     </div>
 
-                    <!-- Número de cuenta -->
-
                     <div class="min-w-0">
 
-                        <dt class="text-sm text-gray-500">
+                        <dt class="text-texto-secundario text-small">
                             Número de cuenta
                         </dt>
 
@@ -97,44 +90,45 @@
 
                     </div>
 
-                    <!-- Estado de cuenta -->
-
                     <div>
 
-                        <dt class="text-sm text-gray-500 mb-2">
+                        <dt class="text-texto-secundario text-small mb-2">
                             Estado de la cuenta
                         </dt>
 
                         <dd id="account-status"
-                            class="inline-block rounded-full px-3 py-1 text-sm">
+                            class="badge">
                         </dd>
 
                     </div>
 
                 </dl>
 
-                <!-- Mover plata (depositar, retirar, transferir) -->
+                <div id="account-operations"
+                     class="border-t mt-6 pt-6"
+                     hidden>
 
-                <div id="account-operations" class="border-t mt-6 pt-6" hidden>
-
-                    <h3 class="text-lg md:text-xl font-semibold mb-4">
-                    Mover plata
+                    <h3 class="text-h3 font-bold mb-4">
+                        Mover plata
                     </h3>
 
-                    <div class="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
 
-                        <a data-operation-link href="./deposit.html"
-                           class="rounded-xl border border-purple-950 px-5 py-3 text-center font-semibold text-purple-950 hover:bg-purple-50 transition-colors">
+                        <a data-operation-link
+                           href="./deposit.html"
+                           class="btn btn-outline text-center">
                             Depositar
                         </a>
 
-                        <a data-operation-link href="./withdraw.html"
-                           class="rounded-xl border border-purple-950 px-5 py-3 text-center font-semibold text-purple-950 hover:bg-purple-50 transition-colors">
+                        <a data-operation-link
+                           href="./withdraw.html"
+                           class="btn btn-outline text-center">
                             Retirar
                         </a>
 
-                        <a data-operation-link href="./transfer.html"
-                           class="rounded-xl border border-purple-950 px-5 py-3 text-center font-semibold text-purple-950 hover:bg-purple-50 transition-colors">
+                        <a data-operation-link
+                           href="./transfer.html"
+                           class="btn btn-outline text-center">
                             Transferir
                         </a>
 
@@ -142,35 +136,29 @@
 
                 </div>
 
-                <!-- Administración de la cuenta -->
-
                 <div class="border-t mt-6 pt-6">
 
-                    <h3 class="text-lg md:text-xl font-semibold mb-2">
-                    Administrar cuenta
+                    <h3 class="text-h3 font-bold mb-2">
+                        Administrar cuenta
                     </h3>
 
-                    <p class="text-sm text-gray-600 mb-4">
-                    Controla la disponibilidad de tu cuenta  bancaria.
+                    <p class="text-texto-secundario text-small mb-4">
+                        Controla la disponibilidad de tu cuenta bancaria.
                     </p>
 
                     <button
-                    type="button"
-                    id="toggle-account-status"
-                    class="w-full sm:w-auto rounded-xl px-6 py-3
-                   text-white font-semibold
-                    disabled:opacity-50 disabled:cursor-not-allowed"
-                    disabled>
-                   </button>
+                        type="button"
+                        id="toggle-account-status"
+                        class="btn btn-primary w-full sm:w-auto"
+                        disabled>
+                    </button>
 
                 </div>
 
             </article>
 
-            <!-- Estado de carga -->
-
             <p id="detail-loading"
-               class="text-center p-4"
+               class="card text-center text-texto-secundario"
                role="status"
                hidden>
 
@@ -178,10 +166,8 @@
 
             </p>
 
-            <!-- Estado de error -->
-
             <p id="detail-error"
-               class="text-center text-red-700 p-4"
+               class="card text-center text-error"
                role="alert"
                hidden>
 
@@ -193,9 +179,7 @@
 
     </main>
 
-    <!-- Pie de página -->
-
-    <footer class="text-center p-4 text-xs md:text-sm text-gray-500">
+    <footer class="text-center p-5 text-texto-secundario text-small">
 
         <p>Nequi Deep | Proyecto académico 2026</p>
 
