@@ -644,6 +644,9 @@
   .border-\[\#F0E8F5\] {
     border-color: #F0E8F5;
   }
+  .border-\[\#FFB547\] {
+    border-color: #FFB547;
+  }
   .border-gray-200 {
     border-color: var(--color-gray-200);
   }
@@ -673,6 +676,9 @@
   }
   .bg-\[\#FCE4F1\] {
     background-color: #FCE4F1;
+  }
+  .bg-\[\#FFF6E5\] {
+    background-color: #FFF6E5;
   }
   .bg-acento {
     background-color: var(--color-acento);
@@ -1074,6 +1080,12 @@
   .backdrop\:bg-\[\#260027\]\/60::backdrop {
     background-color: color-mix(in oklab, #260027 60%, transparent);
   }
+  .read-only\:bg-fondo:read-only {
+    background-color: var(--color-fondo);
+  }
+  .read-only\:text-texto-secundario:read-only {
+    color: var(--color-texto-secundario);
+  }
   @media (hover: hover) {
     .hover\:-translate-y-1:hover {
       --tw-translate-y: calc(var(--spacing) * -1);
@@ -1152,6 +1164,9 @@
     }
     .sm\:block {
       display: block;
+    }
+    .sm\:flex {
+      display: flex;
     }
     .sm\:grid {
       display: grid;
@@ -1296,6 +1311,9 @@
     }
     .lg\:hidden {
       display: none;
+    }
+    .lg\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .lg\:grid-cols-3 {
       grid-template-columns: repeat(3, minmax(0, 1fr));
