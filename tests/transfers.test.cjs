@@ -19,7 +19,16 @@ test("SCRUM-73", async t => {
     const file = path.join(dir, "db.json");
 
     fs.writeFileSync(file, JSON.stringify({
-        users: [{ id: 1 }, { id: 2 }],
+        users: [
+            {
+                id: 1,
+                email: "a@test.co",
+                password: "demo",
+            },
+            {
+                id: 2,
+            },
+        ],
         accounts: [
             { id: 1, userId: 1, number: "4000000001", status: "active", balance: 100 },
             { id: 2, userId: 1, number: "4000000002", status: "active", balance: 0 },
@@ -61,6 +70,26 @@ test("SCRUM-73", async t => {
         const accounts = await (await fetch(`${url}/accounts`)).json();
         return Object.fromEntries(accounts.map(account => [account.id, account.balance]));
     };
+
+    // SCRUM-88: autenticar usuario de pruebas
+
+    const login = await fetch(
+        url + "/sessions",
+        {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json",
+            },
+
+            body: JSON.stringify({
+                email: "a@test.co",
+                password: "demo",
+            }),
+        }
+    );
+
+const { token } = await login.json();
 
     const base = {
         userId: 1,
@@ -109,7 +138,14 @@ test("SCRUM-73", async t => {
 
                 // No deben existir movimientos parciales
                 const movements = await (
-                    await fetch(url + "/transactions")
+                    await fetch(
+                        url + "/transactions",
+                        {
+                            headers: {
+                                Authorization: "Bearer " + token,
+                            },
+                        }
+                    )
                 ).json();
 
                 assert.deepEqual(movements, []);
@@ -137,7 +173,9 @@ test("SCRUM-73", async t => {
         assert.equal(data.targetAccount, "4000000003");
         assert.deepEqual(await balances(), { 1: 70, 2: 0, 3: 80, 4: 0 });
 
-        const movements = await (await fetch(`${url}/transactions`)).json();
+        const movements = JSON.parse(
+            fs.readFileSync(file, "utf8")
+        ).transactions;
         assert.equal(movements.length, 2);
         assert.equal(movements[1].type, "transfer_received");
         assert.equal(movements[1].targetAccount, "4000000001");
