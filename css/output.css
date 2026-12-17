@@ -500,8 +500,11 @@
   .shrink-0 {
     flex-shrink: 0;
   }
-  .rotate-180 {
-    rotate: 180deg;
+  .-rotate-90 {
+    rotate: calc(90deg * -1);
+  }
+  .rotate-90 {
+    rotate: 90deg;
   }
   .animate-pulse {
     animation: var(--animate-pulse);
@@ -1182,9 +1185,6 @@
     }
     .sm\:flex-row {
       flex-direction: row;
-    }
-    .sm\:flex-wrap {
-      flex-wrap: wrap;
     }
     .sm\:items-center {
       align-items: center;
