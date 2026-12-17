@@ -1,4 +1,8 @@
-import { getAccountById, updateAccount } from "../api.js";;
+import {
+    getAccountById,
+    changeAccountStatus,
+} from "../api.js";
+
 import { getSession } from "../services/authService.js";
 
 
@@ -197,36 +201,59 @@ function updateButton(account) {
 
 }
 
-toggleButton.addEventListener("click", async () => {
+// ======================================================
+// BLOQUEAR Y DESBLOQUEAR CUENTAS
+// ======================================================
 
+toggleButton.addEventListener("click", async () => {
     const user = getSession();
 
-    if (!user || !currentAccount ||
-        String(currentAccount.userId) !== String(user.id)) {
-
-        return;
-
-    }
-
-    if (!["active", "blocked"].includes(currentAccount.status)) {
+    if (!user || user.id == null) {
+        window.location.replace("./login.html");
         return;
     }
 
+
+    // Validar propietario
+    if (
+        !currentAccount ||
+        String(currentAccount.userId) !== String(user.id)
+    ) {
+        return;
+    }
+
+
+    // Validar estado actual
+    if (
+        !["active", "blocked"].includes(currentAccount.status)
+    ) {
+        return;
+    }
+
+
+    // Determinar nuevo estado
     const isActive = currentAccount.status === "active";
 
-    const newStatus = isActive ? "blocked" : "active";
+    const newStatus = isActive
+        ? "blocked"
+        : "active";
 
-    const action = isActive ? "bloquear" : "desbloquear";
+    const action = isActive
+        ? "bloquear"
+        : "desbloquear";
 
+
+    // Evitar múltiples solicitudes
     toggleButton.disabled = true;
 
+
     try {
-
         const result = await Swal.fire({
-
             title: `¿Deseas ${action} esta cuenta?`,
 
-            text: "Confirma el cambio de estado de tu cuenta.",
+            text: isActive
+                ? "No podrás depositar, retirar ni enviar dinero mientras esté bloqueada."
+                : "Podrás volver a realizar operaciones con esta cuenta.",
 
             icon: "warning",
 
@@ -234,66 +261,81 @@ toggleButton.addEventListener("click", async () => {
 
             confirmButtonText: "Sí, confirmar",
 
-            cancelButtonText: "Cancelar"
+            cancelButtonText: "Cancelar",
 
+            confirmButtonColor: "#3b0764",
         });
 
+
+        // Cancelar sin modificar la cuenta
         if (!result.isConfirmed) {
             return;
         }
 
-        // Consumir la función existente de Danilo
 
-        await updateAccount(currentAccount.id, {
-            status: newStatus
-        });
-
-        // Consultar nuevamente la cuenta
-
-        const updatedAccount = await getAccountById(
-            currentAccount.id
-        );
-
-        if (updatedAccount.status !== newStatus) {
-            throw new Error("No se pudo confirmar el nuevo estado.");
+        // Comprobar sesión
+        if (getSession()?.id !== user.id) {
+            throw new Error(
+                "Tu sesión ha cambiado. Vuelve a iniciar sesión."
+            );
         }
 
-        // Actualizar la interfaz
 
+        toggleButton.textContent = "Procesando...";
+
+
+        // Consumir el nuevo endpoint
+        const updatedAccount = await changeAccountStatus(
+            currentAccount.id,
+            user.id,
+            newStatus
+        );
+
+
+        // Verificar respuesta
+        if (updatedAccount.status !== newStatus) {
+            throw new Error(
+                "No se pudo confirmar el nuevo estado."
+            );
+        }
+
+
+        // Actualizar estado y accesos financieros
         showAccount(updatedAccount);
 
-        await Swal.fire({
 
+        // Mostrar resultado
+        await Swal.fire({
             icon: "success",
 
             title: "¡Estado actualizado!",
 
             text: isActive
                 ? "Tu cuenta fue bloqueada correctamente."
-                : "Tu cuenta fue desbloqueada correctamente."
+                : "Tu cuenta fue desbloqueada correctamente.",
 
+            confirmButtonColor: "#3b0764",
         });
 
+
     } catch (error) {
-
         await Swal.fire({
-
             icon: "error",
 
             title: "No se pudo confirmar el cambio",
 
-            text: "Recarga el detalle para comprobar el estado de la cuenta."
+            text:
+                error.message ||
+                "Recarga el detalle para comprobar el estado.",
 
+            confirmButtonColor: "#3b0764",
         });
 
-        console.error(error);
-
     } finally {
-
-        updateButton(currentAccount);
-
+        if (currentAccount) {
+            updateButton(currentAccount);
+        }
     }
-
 });
 
 // Ejecutar al cargar la página
