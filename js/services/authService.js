@@ -4,6 +4,7 @@ import {
     getUserByDocument,
     getUserByPhone,
     getUserByCredentials,
+    closeSession,
 } from "../api.js";
 
 import {
@@ -140,6 +141,11 @@ export function getSession() {
 // Borrar los datos de sesión sin cambiar de página.
 // Separada de logout() para poder limpiar sin redirigir (lo usa login()).
 export function clearSession() {
+
+    // Eliminar sesión del servidor
+    closeSession();
+
+    // Eliminar sesión del navegador
     sessionStorage.removeItem(SESSION_KEY);
 }
 
