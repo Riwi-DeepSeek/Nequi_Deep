@@ -159,7 +159,80 @@ sino las funciones de ese archivo (por ejemplo `getAccountsByUser(1)`).
 | `accounts` | Cuentas de ahorros o corriente, con saldo y estado (`active` o `blocked`) | `userId` → `users.id` |
 | `transactions` | Depósitos, retiros y transferencias enviadas o recibidas | `accountId` → `accounts.id` |
 
-JSON Server no maneja transacciones atómicas: una transferencia son varias peticiones (descontar al origen, abonar al destino y registrar los movimientos). El orden propuesto y la reversa en caso de fallo están en la sección 6 del contrato de datos.
+### Transferencias entre cuentas — SCRUM-73
+
+Las transferencias se realizan mediante una única petición
+`POST /transfers` al servidor personalizado de JSON Server.
+
+El backend permite transferencias entre cuentas propias
+y cuentas de terceros.
+
+#### Validaciones
+
+- El usuario debe existir.
+- La cuenta de origen debe pertenecer al usuario indicado.
+- Ambas cuentas deben existir y estar activas.
+- La cuenta de origen y destino deben ser diferentes.
+- El número de cuenta destino debe contener 10 dígitos.
+- El monto debe ser un entero positivo en pesos colombianos.
+- La cuenta de origen debe disponer de saldo suficiente.
+- La descripción opcional admite hasta 60 caracteres.
+
+#### Registro de movimientos
+
+Cada transferencia genera dos movimientos relacionados.
+
+| Movimiento | Tipo |
+|---|---|
+| Débito de origen | transfer_sent |
+| Crédito de destino | transfer_received |
+
+Ambos movimientos comparten el monto y la fecha de operación.
+
+El movimiento de entrada utiliza el identificador de la
+operación original acompañado del sufijo `-in`.
+
+#### Manejo de fallos parciales
+
+JSON Server no garantiza transacciones atómicas.
+
+Para reducir el riesgo de inconsistencias, el servidor prepara
+los nuevos saldos y los dos movimientos en memoria.
+
+Posteriormente intenta guardar el nuevo estado mediante
+una única escritura.
+
+Si la escritura genera una excepción, se restaura el
+estado anterior en memoria y se devuelve un error HTTP 500.
+
+Ante una pérdida de conexión, el navegador conserva la
+operación en sessionStorage y permite reintentar utilizando
+el mismo operationId dentro de la misma sesión.
+
+Si ambos movimientos ya existen y son consistentes, el
+servidor devuelve el comprobante original sin modificar
+nuevamente los saldos.
+
+Si falta un movimiento o existen registros incompatibles,
+el servidor devuelve HTTP 409 y solicita revisión.
+
+#### Limitaciones
+
+La estrategia reduce el riesgo de fallos parciales,
+pero no ofrece garantías transaccionales completas ante
+interrupciones del proceso, corrupción del archivo o
+escrituras concurrentes desde varios servidores.
+
+Una implementación bancaria real requeriría autenticación
+verificada por el servidor y una base de datos con soporte
+para transacciones ACID.
+
+#### Pruebas
+
+Ejecutar `npm run test:transfers` para validar las
+transferencias.
+
+Ejecutar `npm test` para comprobar todos los módulos.
 
 ## Usuarios de prueba
 

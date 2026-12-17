@@ -299,15 +299,42 @@ Movimiento (`createTransaction`): todos los campos de la sección 2.3, excepto `
 - Transferencia a terceros: la cuenta destino se busca con `getAccountByNumber`; si devuelve `null`, mostrar error claro. La cuenta destino también debe estar `active`.
 - `balanceAfter` de cada movimiento es el saldo de **su** cuenta tras la operación.
 
-**Transferencias (JSON Server no es atómico)**
+**Transferencias entre cuentas — SCRUM-73**
 
-Una transferencia son varias peticiones y cualquiera puede fallar. Orden propuesto:
+El cliente utiliza el endpoint POST /transfers.
 
-1. `updateAccount` de la cuenta origen (resta el monto).
-2. `updateAccount` de la cuenta destino (suma el monto). Si falla, **revertir el saldo de la cuenta origen** con otro `updateAccount`.
-3. `createTransaction` del `transfer_sent` y del `transfer_received`.
+El backend es responsable de validar las cuentas,
+comprobar el saldo, actualizar ambos saldos y registrar
+los movimientos correspondientes.
 
-Cómo se maneja exactamente cada fallo queda documentado en el README por quien implemente M4.
+Flujo de ejecución:
+
+1. Validar los datos de entrada.
+2. Comprobar la existencia y propiedad de la cuenta origen.
+3. Consultar los movimientos asociados al operationId.
+4. Verificar la integridad de operaciones existentes.
+5. Validar la cuenta destino y el estado de ambas cuentas.
+6. Comprobar el saldo disponible.
+7. Calcular los nuevos saldos.
+8. Construir los movimientos transfer_sent y transfer_received.
+9. Guardar el estado completo mediante una única escritura.
+10. Devolver el comprobante de la transferencia.
+
+Manejo de errores:
+
+- Si falla una validación, no se modifican los saldos.
+- Si falla la escritura, se restaura el estado anterior
+  en memoria y se devuelve HTTP 500.
+- Si se pierde la respuesta, se conserva el operationId
+  para permitir un reintento.
+- Si ambos movimientos ya existen y son válidos,
+  se devuelve HTTP 200 sin repetir la transferencia.
+- Si existe una inconsistencia entre movimientos,
+  se devuelve HTTP 409 sin modificar los registros.
+
+JSON Server no proporciona garantías transaccionales ACID.
+La persistencia mediante una sola escritura reduce los
+riesgos de inconsistencias dentro del alcance académico.
 
 **Metas** (lógica en `js/services/goalService.js`)
 
@@ -451,7 +478,16 @@ los demás módulos del prototipo.
 
 POST /transfers
 
-Mueve plata de una cuenta propia activa a otra cuenta activa (propia o de otra persona) en **una sola escritura**: se guardan los dos saldos y los dos movimientos, o no se guarda nada.
+Cada transferencia utiliza un operationId único.
+
+Un reintento devuelve HTTP 200 cuando existe exactamente
+un movimiento transfer_sent y un movimiento
+transfer_received relacionados, con cuentas, monto y
+fecha consistentes.
+
+Si el identificador corresponde a otros datos financieros
+o los movimientos están incompletos o duplicados, se
+devuelve HTTP 409 sin modificar los saldos.
 
 ### Cuerpo de la solicitud
 
@@ -491,7 +527,7 @@ Igual que en `/operations`: si el `operationId` ya existe con los mismos datos, 
 | 400 | Datos inválidos |
 | 403 | La cuenta de origen es de otro usuario |
 | 404 | Cuenta de origen o destino inexistente |
-| 409 | Saldo insuficiente, misma cuenta, cuenta no activa o identificador repetido |
+| 409 | Saldo insuficiente, misma cuenta, cuenta no activa, identificador incompatible o movimientos inconsistentes |
 | 500 | Error de persistencia |
 
 ### Vista (transfer.html)
