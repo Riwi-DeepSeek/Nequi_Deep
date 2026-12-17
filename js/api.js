@@ -8,8 +8,13 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path, { method = "GET", body, errorMessage } = {}) {
+async function request(path, { method = "GET", body, errorMessage, timeoutMs } = {}) {
   const options = { method, headers: {} };
+
+  // Si se pide un tiempo máximo, la petición se cancela al cumplirse
+  if (timeoutMs) {
+    options.signal = AbortSignal.timeout(timeoutMs);
+  }
 
   if (body !== undefined) {
     options.headers["Content-Type"] = "application/json";
@@ -242,13 +247,17 @@ export function deleteGoal(id) {
 
 /* ---------- Operaciones financieras ---------- */
 
-// Realizar un depósito o retiro
+// Realizar un depósito o retiro.
+// Si el servidor no responde en 15 s se corta la espera; el resultado
+// queda incierto y la vista lo reintenta con el mismo operationId.
 export function createOperation(data) {
   return requestData("/operations", {
     method: "POST",
     body: data,
+    timeoutMs: 15000,
   });
 }
+
 /* ---------- Colchón ---------- */
 
 // Cada usuario tiene como máximo un colchón, por eso se devuelve el primero o null

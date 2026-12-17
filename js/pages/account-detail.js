@@ -69,6 +69,18 @@ function showAccount(account) {
 
     }
 
+    // Accesos para mover plata desde esta cuenta (solo si está activa).
+    // Las páginas de operaciones leen ?account= para preseleccionarla.
+
+    document.getElementById("account-operations").hidden =
+        account.status !== "active";
+
+    document.querySelectorAll("[data-operation-link]").forEach((link) => {
+        const url = new URL(link.getAttribute("href"), window.location.href);
+        url.searchParams.set("account", account.id);
+        link.href = url.pathname.split("/").pop() + url.search;
+    });
+
     currentAccount = account;
 
     updateButton(account);
