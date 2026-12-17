@@ -39,13 +39,22 @@ test("SCRUM-73", async t => {
 
     const url = `http://127.0.0.1:${server.address().port}`;
 
-    const send = async (body) => {
-        const response = await fetch(`${url}/transfers`, {
+    const send = async (body, endpoint = url) => {
+
+        const response = await fetch(`${endpoint}/transfers`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+
+            headers: {
+                "Content-Type": "application/json",
+            },
+
             body: JSON.stringify(body),
         });
-        return { status: response.status, data: await response.json() };
+
+        return {
+            status: response.status,
+            data: await response.json(),
+        };
     };
 
     const balances = async () => {
@@ -61,6 +70,63 @@ test("SCRUM-73", async t => {
         operationId: "transfer-0001",
     };
 
+    // ======================================================
+    // SCRUM-73: ERROR DE PERSISTENCIA
+    // ======================================================
+
+    await t.test(
+        "un fallo de escritura conserva los saldos y movimientos",
+        async () => {
+
+            // Guardar el estado inicial de la base de pruebas
+            const before = JSON.parse(
+                fs.readFileSync(file, "utf8")
+            );
+
+            const offline = dir + "-offline";
+
+            // Simular que la carpeta de almacenamiento
+            // deja de estar disponible
+            fs.renameSync(dir, offline);
+
+            try {
+
+                const result = await send(base);
+
+                // El servidor debe informar el error
+                assert.equal(result.status, 500);
+
+                // Los saldos deben permanecer intactos
+                assert.deepEqual(
+                    await balances(),
+                    {
+                        1: 100,
+                        2: 0,
+                        3: 50,
+                        4: 0,
+                    }
+                );
+
+                // No deben existir movimientos parciales
+                const movements = await (
+                    await fetch(url + "/transactions")
+                ).json();
+
+                assert.deepEqual(movements, []);
+
+            } finally {
+
+                // Restaurar la carpeta incluso si falla la prueba
+                fs.renameSync(offline, dir);
+            }
+
+            // Verificar que el archivo original no cambió
+            assert.deepEqual(
+                JSON.parse(fs.readFileSync(file, "utf8")),
+                before
+            );
+        }
+    );
 
     await t.test("transfiere a otra persona y registra dos movimientos", async () => {
         const { status, data } = await send(base);
@@ -76,6 +142,82 @@ test("SCRUM-73", async t => {
         assert.equal(movements[1].type, "transfer_received");
         assert.equal(movements[1].targetAccount, "4000000001");
     });
+
+    // ======================================================
+    // SCRUM-73: TRANSFERENCIAS INCOMPLETAS
+    // ======================================================
+
+    await t.test(
+        "rechaza registros incompletos sin modificar la copia",
+        async () => {
+
+            // Obtener una transferencia completa
+            const state = JSON.parse(
+                fs.readFileSync(file, "utf8")
+            );
+
+            // Caso 0: únicamente existe el débito
+            // Caso 1: únicamente existe el crédito
+            for (const index of [0, 1]) {
+
+                const copy = path.join(
+                    dir,
+                    "partial-" + index + ".json"
+                );
+
+                const partial = {
+                    ...state,
+                    transactions: [
+                        state.transactions[index],
+                    ],
+                };
+
+                // Crear una base de datos inconsistente
+                fs.writeFileSync(
+                    copy,
+                    JSON.stringify(partial)
+                );
+
+                // Levantar un servidor independiente
+                const api = createApi(copy).listen(
+                    0,
+                    "127.0.0.1"
+                );
+
+                await once(api, "listening");
+
+                try {
+
+                    const endpoint =
+                        "http://127.0.0.1:" + api.address().port;
+
+                    // Reintentar la transferencia original
+                    const result = await send(base, endpoint);
+
+                    // Debe detectar la inconsistencia
+                    assert.equal(result.status, 409);
+
+                    assert.match(
+                        result.data.message,
+                        /revisión/
+                    );
+
+                    // No debe modificar la base inconsistente
+                    assert.deepEqual(
+                        JSON.parse(
+                            fs.readFileSync(copy, "utf8")
+                        ),
+                        partial
+                    );
+
+                } finally {
+
+                    // Cerrar el servidor temporal
+                    api.close();
+                }
+            }
+        }
+    );
 
     await t.test("el reintento con el mismo id no transfiere dos veces", async () => {
         const { status, data } = await send(base);
@@ -105,13 +247,106 @@ test("SCRUM-73", async t => {
 
     await t.test("rechaza lo que no se puede hacer", async () => {
         const cases = [
-            [{ amount: 1000, operationId: "transfer-1001" }, 409, "Saldo insuficiente."],
-            [{ toAccountNumber: "4000000001", operationId: "transfer-1002" }, 409, "No puedes transferir a la misma cuenta."],
-            [{ toAccountNumber: "4999999999", operationId: "transfer-1003" }, 404, "No encontramos una cuenta con ese número."],
-            [{ toAccountNumber: "4000000004", operationId: "transfer-1004" }, 409, "La cuenta destino no puede recibir dinero."],
-            [{ fromAccountId: 3, operationId: "transfer-1005" }, 403, "Solo puedes transferir desde tus propias cuentas."],
-            [{ amount: 0, operationId: "transfer-1006" }, 400, "Ingresa pesos enteros mayores a cero."],
-            [{ toAccountNumber: "123", operationId: "transfer-1007" }, 400, "Datos de transferencia inválidos."],
+
+            // Saldo insuficiente
+            [
+                {
+                    amount: 1000,
+                    operationId: "transfer-1001",
+                },
+                409,
+                "Saldo insuficiente.",
+            ],
+
+            // Transferencia a la misma cuenta
+            [
+                {
+                    toAccountNumber: "4000000001",
+                    operationId: "transfer-1002",
+                },
+                409,
+                "No puedes transferir a la misma cuenta.",
+            ],
+
+            // Cuenta destino inexistente
+            [
+                {
+                    toAccountNumber: "4999999999",
+                    operationId: "transfer-1003",
+                },
+                404,
+                "No encontramos una cuenta con ese número.",
+            ],
+
+            // Cuenta destino bloqueada
+            [
+                {
+                    toAccountNumber: "4000000004",
+                    operationId: "transfer-1004",
+                },
+                409,
+                "La cuenta destino no puede recibir dinero.",
+            ],
+
+            // Cuenta de origen perteneciente a otro usuario
+            [
+                {
+                    fromAccountId: 3,
+                    operationId: "transfer-1005",
+                },
+                403,
+                "Solo puedes transferir desde tus propias cuentas.",
+            ],
+
+            // Monto igual a cero
+            [
+                {
+                    amount: 0,
+                    operationId: "transfer-1006",
+                },
+                400,
+                "Ingresa pesos enteros mayores a cero.",
+            ],
+
+            // Formato de cuenta incorrecto
+            [
+                {
+                    toAccountNumber: "123",
+                    operationId: "transfer-1007",
+                },
+                400,
+                "Datos de transferencia inválidos.",
+            ],
+
+            // Monto negativo
+            [
+                {
+                    amount: -1,
+                    operationId: "transfer-1008",
+                },
+                400,
+                "Ingresa pesos enteros mayores a cero.",
+            ],
+
+            // Monto decimal
+            [
+                {
+                    amount: 1.5,
+                    operationId: "transfer-1009",
+                },
+                400,
+                "Ingresa pesos enteros mayores a cero.",
+            ],
+
+            // Cuenta de origen inexistente
+            [
+                {
+                    fromAccountId: 99,
+                    operationId: "transfer-1010",
+                },
+                404,
+                "La cuenta de origen no existe.",
+            ],
         ];
 
         for (const [changes, expectedStatus, expectedMessage] of cases) {
