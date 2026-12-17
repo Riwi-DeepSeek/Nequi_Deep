@@ -32,7 +32,12 @@ async function request(path, { method = "GET", body, errorMessage, timeoutMs } =
 
   if (!response.ok) {
   // Recuperar los errores específicos de operaciones
-    if (path === "/operations" || path === "/transfers") {
+    if (
+    path === "/operations" ||
+    path === "/transfers" ||
+    path === "/accounts" ||
+    path.startsWith("/accounts/")
+    ) {
       const detail = await response.json().catch(() => null);
 
       throw new ApiError(
@@ -138,6 +143,21 @@ export function createAccount(account) {
     body: account,
     errorMessage: "No se pudo crear la cuenta.",
   });
+}
+
+// Bloquear o desbloquear una cuenta
+export function changeAccountStatus(id, userId, status) {
+    return requestData(
+        `/accounts/${enc(id)}/status`,
+        {
+            method: "PATCH",
+
+            body: {
+                userId,
+                status,
+            },
+        }
+    );
 }
 
 export function updateAccount(id, changes) {

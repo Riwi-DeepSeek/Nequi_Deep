@@ -20,6 +20,8 @@ function createApi(file) {
     // Permitir recibir cuerpos JSON
     app.use(jsonServer.bodyParser);
 
+    // Registrar rutas de gestión de cuentas — SCRUM-84
+    require("./accounts.cjs")(app, db);
 
     // ==================================================
     // DEPÓSITOS Y RETIROS

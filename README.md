@@ -126,6 +126,9 @@ Nequi_Deep/
 │   ├── pages/               # Código de cada pantalla
 │   └── utils/               # Validaciones y utilidades
 ├── pages/                   # Vistas HTML
+├── server/
+├── api.cjs
+└── accounts.cjs
 ├── tests/
 │   └── auth-crud.sh         # Pruebas de usuarios contra JSON Server
 ├── db.json                  # Datos semilla ficticios
@@ -183,6 +186,39 @@ Los dos últimos casos dependen del día en que se pruebe. Estos comandos (Git B
 date -d "tomorrow - 18 years" +%F   # cumple 18 mañana
 date -d "18 years ago" +%F          # cumple 18 hoy
 ```
+
+### Gestión de cuentas bancarias
+
+La gestión de cuentas utiliza rutas personalizadas de
+JSON Server definidas en server/accounts.cjs.
+
+Permite crear cuentas de ahorros y corrientes, generar
+números bancarios únicos y gestionar los estados active
+y blocked.
+
+Las cuentas bloqueadas conservan su saldo y no permiten
+realizar operaciones financieras.
+
+### Pruebas de gestión de cuentas
+
+```bash
+npm run test:accounts
+```
+
+Ejecuta pruebas de apertura, bloqueo, desbloqueo,
+conservación de saldos e integración con depósitos,
+retiros y transferencias.
+
+Las pruebas utilizan una base de datos temporal independiente.
+
+### Ejecutar todas las pruebas
+
+```bash
+npm test
+```
+
+Incluye autenticación, depósitos, retiros, transferencias
+y gestión de cuentas.
 
 ## Convenciones de trabajo
 

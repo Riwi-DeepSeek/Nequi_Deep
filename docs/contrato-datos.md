@@ -209,8 +209,9 @@ La URL base es `API_URL` (por defecto `http://localhost:3000`).
 | `getAccountsByUser(userId)` | `GET /accounts?userId=...` | Lista de cuentas (puede ser vacía) |
 | `getAccountById(id)` | `GET /accounts/:id` | Cuenta, o error 404 |
 | `getAccountByNumber(number)` | `GET /accounts?number=...` | Cuenta o `null` |
-| `createAccount(account)` | `POST /accounts` | Cuenta creada, con su `id` |
-| `updateAccount(id, changes)` | `PATCH /accounts/:id` | Cuenta actualizada |
+| `createAccount(account)` | `POST /accounts` | Cuenta creada con número único, saldo cero y estado activo |
+| `changeAccountStatus(id, userId, status)` | `PATCH /accounts/:id/status` | Cuenta con el estado actualizado |
+| `updateAccount(id, changes)` | `PATCH /accounts/:id` | Actualización de saldo de una cuenta activa |
 
 ### Movimientos
 
@@ -271,14 +272,14 @@ Apertura de cuenta (`createAccount`):
 
 ```json
 {
-  "userId": 4,
-  "number": "4004567890",
-  "type": "savings",
-  "balance": 0,
-  "status": "active",
-  "createdAt": "2026-12-11T20:00:00Z"
+    "userId": 4,
+    "type": "savings"
 }
 ```
+
+El servidor genera automáticamente el identificador interno,
+el número bancario único, el saldo inicial de cero, el estado
+activo y la fecha de creación.
 
 Movimiento (`createTransaction`): todos los campos de la sección 2.3, excepto `id`.
 
@@ -496,3 +497,89 @@ Igual que en `/operations`: si el `operationId` ya existe con los mismos datos, 
 ### Vista (transfer.html)
 
 Si la petición queda sin respuesta (servidor caído o más de 15 s), el formulario se bloquea con los datos originales y "Reintentar" reenvía la misma transferencia con el mismo `operationId`. Lo mismo aplica en deposit.html y withdraw.html.
+
+## Gestión de cuentas — SCRUM-84
+
+### Apertura de cuentas
+
+Endpoint `POST /accounts`.
+
+El cliente envía el identificador del usuario y el tipo
+de cuenta.
+
+```json
+{
+  "userId": 1,
+  "type": "savings"
+}
+```
+
+Tipos permitidos:
+
+- savings — Cuenta de ahorros.
+- checking — Cuenta corriente.
+
+El servidor genera automáticamente:
+
+- Identificador interno.
+- Número único de diez dígitos.
+- Saldo inicial de 0 COP.
+- Estado active.
+- Fecha de creación en formato ISO 8601.
+
+La apertura de una cuenta no genera movimientos financieros.
+
+### Cambio de estado
+
+Endpoint `PATCH /accounts/:id/status`.
+
+```json
+{
+  "userId": 1,
+  "status": "blocked"
+}
+```
+
+Estados permitidos:
+
+- active — Cuenta habilitada.
+- blocked — Cuenta bloqueada.
+
+El cambio de estado conserva el saldo, propietario,
+número bancario y fecha de creación.
+
+Las solicitudes repetidas del mismo estado devuelven
+la cuenta sin realizar modificaciones adicionales.
+
+### Restricciones financieras
+
+Una cuenta bloqueada no permite:
+
+- Depósitos.
+- Retiros.
+- Transferencias enviadas.
+- Transferencias recibidas.
+- Actualizaciones directas de saldo.
+
+### Respuestas HTTP
+
+| Código | Resultado |
+|---|---|
+| 200 | Estado actualizado |
+| 201 | Cuenta creada |
+| 400 | Datos inválidos |
+| 403 | Propietario incorrecto |
+| 404 | Usuario o cuenta inexistente |
+| 405 | Reemplazo completo no permitido |
+| 409 | Cuenta bloqueada |
+| 500 | Error de persistencia |
+
+### Limitaciones
+
+El proyecto utiliza JSON Server como backend simulado.
+
+El identificador proporcionado por la aplicación se
+contrasta con el propietario registrado.
+
+Una implementación de producción requeriría autenticación,
+autorización y restricciones de integridad adicionales.
