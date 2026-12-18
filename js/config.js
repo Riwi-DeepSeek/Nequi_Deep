@@ -1,6 +1,26 @@
-// El servidor (server/api.cjs) escucha solo en 127.0.0.1 (IPv4).
-// Con "localhost" el navegador puede ir primero a ::1 (IPv6) y caer en
-// otro programa que use el puerto 3000, como un json-server viejo.
-export const API_URL = "http://127.0.0.1:3000";
+// ======================================================
+// CONFIGURACIÓN DE LA API
+// ======================================================
+
+// Obtener el nombre del servidor actual
+const host = globalThis.location?.hostname;
+
+// Identificar si estamos trabajando localmente
+const local = !host || [
+    "localhost",
+    "127.0.0.1",
+    "[::1]"
+].includes(host);
+
+// Utilizar la API local durante el desarrollo
+// y el mismo dominio de la aplicación en producción
+export const API_URL = local
+    ? "http://127.0.0.1:3000"
+    : globalThis.location.origin;
+
+
+// ======================================================
+// CONFIGURACIÓN DE PAGINACIÓN
+// ======================================================
 
 export const ITEMS_PER_PAGE = 10;
