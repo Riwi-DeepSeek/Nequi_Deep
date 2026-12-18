@@ -1,102 +1,337 @@
 #!/usr/bin/env bash
-# Pruebas básicas de las operaciones de usuarios usadas por registro e inicio de sesión.
-# Usa una copia temporal de db.json y su propio JSON Server en el puerto 3999,
-# así que no modifica db.json ni choca con "npm run api".
-# Uso (desde la raíz del proyecto): bash tests/auth-crud.sh
+
+# ======================================================
+# SCRUM-79 / SCRUM-96
+# Pruebas de autenticación y usuarios
+# ======================================================
 
 set -u
+
 PORT=3999
-BASE="http://localhost:${PORT}"
+
+BASE="http://127.0.0.1:${PORT}"
+
 TMP_DIR="$(mktemp -d)"
+
 PASS=0
 FAIL=0
 
-if curl -s -o /dev/null "${BASE}/users"; then
-  echo "El puerto ${PORT} ya está en uso (¿quedó un JSON Server de una ejecución anterior?)."
-  echo "Ciérralo y vuelve a intentar. En Windows: cierra los procesos node.exe desde el Administrador de tareas."
-  exit 2
+
+# ======================================================
+# COMPROBAR DEPENDENCIAS
+# ======================================================
+
+if ! command -v curl >/dev/null 2>&1; then
+    echo "Error: curl no está instalado."
+    exit 1
 fi
+
+
+# ======================================================
+# COMPROBAR DISPONIBILIDAD DEL PUERTO
+# ======================================================
+
+if curl -s -o /dev/null "${BASE}/users"; then
+    echo "El puerto ${PORT} ya está ocupado."
+    exit 2
+fi
+
+
+# ======================================================
+# CREAR BASE TEMPORAL
+# ======================================================
 
 cp db.json "${TMP_DIR}/db.json"
-node node_modules/json-server/lib/cli/bin.js --port "${PORT}" "${TMP_DIR}/db.json" >"${TMP_DIR}/server.log" 2>&1 &
+
+
+# ======================================================
+# INICIAR SERVIDOR PERSONALIZADO
+# ======================================================
+
+PORT="$PORT" DB_FILE="$TMP_DIR/db.json" \
+node server/api.cjs >"${TMP_DIR}/server.log" 2>&1 &
+
 SERVER_PID=$!
+
 trap 'kill ${SERVER_PID} 2>/dev/null; rm -rf "${TMP_DIR}"' EXIT
 
+
+# ======================================================
+# ESPERAR AL SERVIDOR
+# ======================================================
+
 READY=0
+
 for _ in $(seq 1 30); do
-  if curl -s -o /dev/null "${BASE}/users"; then READY=1; break; fi
-  sleep 0.5
+
+    if curl -s -o /dev/null "${BASE}/users"; then
+        READY=1
+        break
+    fi
+
+    sleep 0.5
+
 done
+
 if [ "${READY}" -ne 1 ]; then
-  echo "JSON Server no arrancó. Registro:"
-  cat "${TMP_DIR}/server.log"
-  exit 2
+    echo "El servidor no arrancó."
+    cat "${TMP_DIR}/server.log"
+    exit 2
 fi
 
-echo "Usuarios en la copia de db.json (id:documento):"
-curl -s "${BASE}/users" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).map(u=>u.id+":"+u.document).join("  ")))'
-echo
+
+# ======================================================
+# FUNCIONES AUXILIARES
+# ======================================================
 
 count() {
-  node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).length))'
+    node -e '
+        let s = "";
+
+        process.stdin.on("data", d => s += d);
+
+        process.stdin.on("end", () =>
+            console.log(JSON.parse(s).length)
+        );
+    '
 }
+
 
 check() {
-  local name="$1" expected="$2" actual="$3"
-  if [ "${expected}" = "${actual}" ]; then
-    echo "PASS  ${name}"
-    PASS=$((PASS + 1))
-  else
-    echo "FAIL  ${name} (esperado: ${expected}, obtenido: ${actual})"
-    FAIL=$((FAIL + 1))
-  fi
+
+    local name="$1"
+    local expected="$2"
+    local actual="$3"
+
+    if [ "${expected}" = "${actual}" ]; then
+
+        echo "PASS  ${name}"
+
+        PASS=$((PASS + 1))
+
+    else
+
+        echo "FAIL  ${name} (esperado: ${expected}, obtenido: ${actual})"
+
+        FAIL=$((FAIL + 1))
+
+    fi
 }
+
 
 query_count() {
-  curl -s -G "${BASE}/users" "$@" | count
+    curl -s -G "${BASE}/users" "$@" | count
 }
+
 
 status() {
-  curl -s -o /dev/null -w "%{http_code}" "$@"
+    curl -s -o /dev/null -w "%{http_code}" "$@"
 }
 
-echo "== Lectura =="
-EXPECTED=$(node -p "require('./db.json').users.length")
 
-check "GET /users devuelve los usuarios semilla" "$EXPECTED" "$(curl -s "${BASE}/users" | count)"
-check "Login correcto (laura@correo.com / Demo1234*)" 1 "$(query_count --data-urlencode "email=laura@correo.com" --data-urlencode "password=Demo1234*")"
-check "Login con contraseña incorrecta devuelve lista vacía" 0 "$(query_count --data-urlencode "email=laura@correo.com" --data-urlencode "password=incorrecta")"
-check "Login con correo inexistente devuelve lista vacía" 0 "$(query_count --data-urlencode "email=nadie@correo.com" --data-urlencode "password=Demo1234*")"
-check "Código HTTP de un login fallido es 200 (no es error de red)" 200 "$(status -G "${BASE}/users" --data-urlencode "email=laura@correo.com" --data-urlencode "password=incorrecta")"
-check "Correo existente se detecta" 1 "$(query_count --data-urlencode "email=carlos@correo.com")"
-check "Correo libre no se detecta" 0 "$(query_count --data-urlencode "email=libre@correo.com")"
-check "Documento existente se detecta" 1 "$(query_count --data-urlencode "document=1000000004")"
-check "Documento libre no se detecta" 0 "$(query_count --data-urlencode "document=1999999999")"
-check "El filtro de correo distingue mayúsculas" 0 "$(query_count --data-urlencode "email=LAURA@correo.com")"
-check "Combinar correo y documento de usuarios distintos no sirve (Y lógico)" 0 "$(query_count --data-urlencode "email=laura@correo.com" --data-urlencode "document=1000000002")"
-check "GET /users/9999 devuelve 404" 404 "$(status "${BASE}/users/9999")"
+login_status() {
 
-echo "== Creación =="
-NEW_USER='{"name":"Ana Pérez","document":"1000000005","birthDate":"2000-01-20","email":"ana+1@correo.com","phone":"3000000005","password":"Demo1234*","role":"client","createdAt":"2026-12-13T10:00:00Z"}'
-check "POST /users crea el usuario (201)" 201 "$(status -X POST "${BASE}/users" -H 'Content-Type: application/json' -d "${NEW_USER}")"
-NEXT_ID=$(node -p "Math.max(...require('./db.json').users.map(u => u.id)) + 1")
+    status -X POST "$BASE/sessions" \
+        -H 'Content-Type: application/json' \
+        -d "{\"email\":\"$1\",\"password\":\"$2\"}"
+}
 
-check "El nuevo usuario recibe el siguiente id" 1 "$(query_count --data-urlencode "id=$NEXT_ID" --data-urlencode "email=ana+1@correo.com")"
-check "Correo con signo + se encuentra si se codifica" 1 "$(query_count --data-urlencode "email=ana+1@correo.com")"
-check "Correo con signo + SIN codificar no se encuentra (el + se vuelve espacio)" 0 "$(curl -s "${BASE}/users?email=ana+1@correo.com" | count)"
-check "El usuario nuevo puede iniciar sesión" 1 "$(query_count --data-urlencode "email=ana+1@correo.com" --data-urlencode "password=Demo1234*")"
-check "Tras crearlo, su correo ya figura como duplicado" 1 "$(query_count --data-urlencode "email=ana+1@correo.com")"
-check "Tras crearlo, su documento ya figura como duplicado" 1 "$(query_count --data-urlencode "document=1000000005")"
 
-echo "== JSON Server no valida duplicados =="
-check "POST con correo repetido igual se acepta (201): el frontend debe consultar antes" 201 "$(status -X POST "${BASE}/users" -H 'Content-Type: application/json' -d "${NEW_USER}")"
-check "Ahora hay dos usuarios con el mismo correo" 2 "$(query_count --data-urlencode "email=ana+1@correo.com")"
-
-echo "== Actualización =="
-check "PATCH /users/1 actualiza el teléfono (200)" 200 "$(status -X PATCH "${BASE}/users/1" -H 'Content-Type: application/json' -d '{"phone":"3111111111"}')"
-check "PATCH /users/9999 devuelve 404" 404 "$(status -X PATCH "${BASE}/users/9999" -H 'Content-Type: application/json' -d '{"phone":"1"}')"
+# ======================================================
+# PRUEBAS DE LECTURA
+# ======================================================
 
 echo
+echo "== Lectura y autenticación =="
+
+EXPECTED=$(node -p "require('./db.json').users.length")
+
+check "GET /users devuelve los usuarios semilla" \
+    "$EXPECTED" \
+    "$(curl -s "${BASE}/users" | count)"
+
+check "Login válido" \
+    200 \
+    "$(login_status laura@correo.com 'Demo1234*')"
+
+check "Clave incorrecta" \
+    401 \
+    "$(login_status laura@correo.com incorrecta)"
+
+check "Correo inexistente" \
+    401 \
+    "$(login_status nadie@correo.com incorrecta)"
+
+check "No se filtra por hash" \
+    400 \
+    "$(status "$BASE/users?passwordHash=x")"
+
+check "Correo existente se detecta" \
+    1 \
+    "$(query_count --data-urlencode "email=carlos@correo.com")"
+
+check "Correo libre no se detecta" \
+    0 \
+    "$(query_count --data-urlencode "email=libre@correo.com")"
+
+check "Documento existente se detecta" \
+    1 \
+    "$(query_count --data-urlencode "document=1000000004")"
+
+check "Documento libre no se detecta" \
+    0 \
+    "$(query_count --data-urlencode "document=1999999999")"
+
+check "El filtro distingue mayúsculas" \
+    0 \
+    "$(query_count --data-urlencode "email=LAURA@correo.com")"
+
+check "Correo y documento de usuarios distintos" \
+    0 \
+    "$(query_count --data-urlencode "email=laura@correo.com" --data-urlencode "document=1000000002")"
+
+check "GET /users/9999 devuelve 404" \
+    404 \
+    "$(status "${BASE}/users/9999")"
+
+
+# ======================================================
+# PRUEBAS DE REGISTRO
+# ======================================================
+
+echo
+echo "== Registro =="
+
+NEW_USER='{
+    "name":"Ana Pérez",
+    "document":"1000000005",
+    "birthDate":"2000-01-20",
+    "email":"ana+1@correo.com",
+    "phone":"3000000005",
+    "password":"Demo1234*",
+    "role":"client"
+}'
+
+check "Crear usuario" \
+    201 \
+    "$(status -X POST "$BASE/users" -H 'Content-Type: application/json' -d "$NEW_USER")"
+
+NEXT_ID=$(node -p "Math.max(...require('./db.json').users.map(u => u.id)) + 1")
+
+check "Asignar siguiente identificador" \
+    1 \
+    "$(query_count --data-urlencode "id=$NEXT_ID" --data-urlencode "email=ana+1@correo.com")"
+
+check "Correo con signo + codificado" \
+    1 \
+    "$(query_count --data-urlencode "email=ana+1@correo.com")"
+
+check "Correo con signo + sin codificar" \
+    0 \
+    "$(curl -s "$BASE/users?email=ana+1@correo.com" | count)"
+
+check "Nuevo usuario inicia sesión" \
+    200 \
+    "$(login_status ana+1@correo.com 'Demo1234*')"
+
+check "Correo registrado" \
+    1 \
+    "$(query_count --data-urlencode "email=ana+1@correo.com")"
+
+check "Documento registrado" \
+    1 \
+    "$(query_count --data-urlencode "document=1000000005")"
+
+
+# ======================================================
+# PRUEBAS DE DUPLICADOS
+# ======================================================
+
+echo
+echo "== Exclusividad =="
+
+check "Duplicado rechazado" \
+    409 \
+    "$(status -X POST "$BASE/users" -H 'Content-Type: application/json' -d "$NEW_USER")"
+
+check "Solo existe una copia" \
+    1 \
+    "$(query_count --data-urlencode "email=ana+1@correo.com")"
+
+
+# ======================================================
+# OBTENER TOKEN DE SESIÓN
+# ======================================================
+
+TOKEN=$(
+    curl -s "$BASE/sessions" \
+        -H 'Content-Type: application/json' \
+        -d '{"email":"laura@correo.com","password":"Demo1234*"}' |
+    node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).token"
+)
+
+
+patch_user() {
+
+    status -X PATCH "$BASE/users/$1" \
+        -H "Authorization: Bearer $TOKEN" \
+        -H 'Content-Type: application/json' \
+        -d "$2"
+}
+
+
+# ======================================================
+# PRUEBAS DE ACTUALIZACIÓN
+# ======================================================
+
+echo
+echo "== Actualización de perfil =="
+
+check "Editar teléfono" \
+    200 \
+    "$(patch_user 1 '{"phone":"3111111111"}')"
+
+check "No editar otro usuario" \
+    403 \
+    "$(patch_user 9999 '{"phone":"3111111111"}')"
+
+
+# ======================================================
+# PRUEBAS DE CONTRASEÑAS
+# ======================================================
+
+echo
+echo "== Protección de contraseñas =="
+
+check "Cambiar contraseña" \
+    200 \
+    "$(patch_user 1 '{"currentPassword":"Demo1234*","password":"Nueva123!"}')"
+
+check "Clave anterior rechazada" \
+    401 \
+    "$(login_status laura@correo.com 'Demo1234*')"
+
+check "Clave nueva aceptada" \
+    200 \
+    "$(login_status laura@correo.com 'Nueva123!')"
+
+check "Sin claves en respuestas" \
+    0 \
+    "$(curl -fsS "$BASE/users" | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).filter(u=>'password' in u || 'passwordHash' in u).length")"
+
+check "Solo hashes en disco" \
+    true \
+    "$(node -p "require('$TMP_DIR/db.json').users.every(u=>!('password' in u) && !('currentPassword' in u) && require('./server/passwords.cjs').format.test(u.passwordHash))")"
+
+
+# ======================================================
+# RESULTADO FINAL
+# ======================================================
+
+echo
+
 echo "Resultado: ${PASS} correctas, ${FAIL} fallidas"
+
 [ "${FAIL}" -eq 0 ]
+
 exit $?
