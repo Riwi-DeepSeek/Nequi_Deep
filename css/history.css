@@ -1,0 +1,221 @@
+/* =====================================================
+   SCRUM-87 — HISTORIAL DE MOVIMIENTOS
+   ===================================================== */
+
+
+/* =====================================================
+   CONFIGURACIÓN GENERAL
+   ===================================================== */
+
+body {
+    background: var(--color-fondo);
+    color: #260027;
+}
+
+
+/* =====================================================
+   CONTENEDOR PRINCIPAL
+   ===================================================== */
+
+main {
+    width: min(94%, 1050px);
+    margin: 2rem auto;
+}
+
+
+/* =====================================================
+   NAVEGACIÓN Y TÍTULO
+   ===================================================== */
+
+a {
+    text-decoration: underline;
+    font-weight: 700;
+}
+
+h1 {
+    font-size: clamp(1.6rem, 4vw, 2.3rem);
+    margin: 1rem 0;
+    font-weight: 800;
+}
+
+
+/* =====================================================
+   TARJETAS DEL HISTORIAL
+   ===================================================== */
+
+form,
+section {
+    background: white;
+    padding: 1.25rem;
+    border-radius: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+
+/* =====================================================
+   FORMULARIO DE FILTROS
+   ===================================================== */
+
+form {
+    display: flex;
+    gap: .8rem;
+    align-items: end;
+    flex-wrap: wrap;
+}
+
+label {
+    flex: 1 1 145px;
+    min-width: 0;
+    font-weight: 600;
+}
+
+label:first-child {
+    flex-basis: 235px;
+}
+
+
+/* =====================================================
+   CAMPOS DEL FORMULARIO
+   ===================================================== */
+
+select,
+input,
+button {
+    border-radius: .8rem;
+    min-height: 44px;
+    padding: .6rem .8rem;
+}
+
+select,
+input {
+    display: block;
+    width: 100%;
+    border: 1px solid #97899b;
+    margin-top: .4rem;
+}
+
+
+/* =====================================================
+   BOTONES
+   ===================================================== */
+
+button {
+    cursor: pointer;
+    background: #ab005e;
+    color: white;
+    font-weight: 700;
+}
+
+button[type="reset"],
+nav button {
+    background: #ede8f2;
+    color: #260027;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: default;
+}
+
+button:enabled:hover {
+    filter: brightness(.91);
+}
+
+
+/* =====================================================
+   ACCESIBILIDAD
+   ===================================================== */
+
+:focus-visible {
+    outline: 3px solid #672579;
+    outline-offset: 3px;
+}
+
+
+/* =====================================================
+   LISTADO DE MOVIMIENTOS
+   ===================================================== */
+
+li,
+nav:not([hidden]) {
+    display: flex;
+    gap: .6rem;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+li {
+    padding: 1rem 0;
+    border-bottom: 1px solid #ede8f2;
+    overflow-wrap: anywhere;
+}
+
+li div {
+    font-weight: 700;
+}
+
+small,
+#status {
+    display: block;
+    color: #5b5360;
+    font-size: .94rem;
+}
+
+small {
+    font-weight: 400;
+    margin-top: .25rem;
+}
+
+strong {
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* =====================================================
+   INGRESOS
+   ===================================================== */
+
+.in {
+    color: #006641;
+}
+
+
+/* =====================================================
+   EGRESOS
+   ===================================================== */
+
+.out {
+    color: #aa2046;
+}
+
+
+/* =====================================================
+   PAGINACIÓN Y REINTENTO
+   ===================================================== */
+
+nav,
+#retry {
+    margin-top: 1rem;
+}
+
+
+/* =====================================================
+   RESPONSIVE — DISPOSITIVOS MÓVILES
+   ===================================================== */
+
+@media (max-width: 540px) {
+
+    label {
+        flex-basis: 100%;
+    }
+
+    form,
+    section {
+        padding: 1rem;
+    }
+
+    nav button {
+        padding: .5rem;
+    }
+}
