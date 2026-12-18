@@ -643,15 +643,26 @@ module.exports = createApi;
 // ======================================================
 
 if (require.main === module) {
+
+    // Puerto asignado por Render o puerto local
     const port = Number(process.env.PORT || 3000);
 
+    // Archivo utilizado como base de datos
     const database = process.env.DB_FILE || "db.json";
 
+    // Permitir conexiones externas únicamente en Render
+    const host = process.env.RENDER === "true"
+        ? "0.0.0.0"
+        : "127.0.0.1";
+
+    // Iniciar servidor
     createApi(database).listen(
         port,
-        "127.0.0.1",
+        host,
         () => {
-            console.log("API lista en el puerto", port);
+            console.log("Servidor iniciado correctamente");
+            console.log("Host:", host);
+            console.log("Puerto:", port);
         }
     );
 }
