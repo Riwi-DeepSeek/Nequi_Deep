@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Nueva cuenta | Nequi Deep</title>
+
+    <link rel="stylesheet" href="../css/output.css">
+
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/icon?family=Material+Icons">
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body class="min-h-screen bg-gray-100">
+
+    <header class="bg-purple-950 text-white p-5">
+
+        <nav class="max-w-6xl mx-auto flex justify-between items-center">
+
+            <a href="./dashboard.html" class="text-2xl font-bold">
+                Nequi
+            </a>
+
+            <a href="./profile.html" class="flex items-center gap-2">
+                <span class="material-icons">account_circle</span>
+                Mi perfil
+            </a>
+
+        </nav>
+
+    </header>
+
+    <main class="max-w-2xl mx-auto px-4 py-8">
+
+        <a href="./accounts.html"
+            class="inline-flex items-center gap-2 text-purple-950 font-semibold mb-6">
+
+            <span class="material-icons">arrow_back</span>
+
+            Volver a mis cuentas
+
+        </a>
+
+        <section class="bg-white rounded-2xl shadow-md p-5 md:p-8">
+
+            <h1 class="text-3xl font-bold text-purple-950 mb-2">
+                Crear nueva cuenta
+            </h1>
+
+            <p class="text-gray-500 mb-6">
+                Selecciona el tipo de cuenta que deseas abrir.
+            </p>
+
+            <form id="account-create-form" class="flex flex-col gap-5">
+
+                <div>
+
+                    <label for="account-owner"
+                        class="block font-semibold mb-2">
+                        Titular de la cuenta
+                    </label>
+
+                    <input
+                        type="text"
+                        id="account-owner"
+                        class="w-full border border-gray-300 rounded-xl p-3 bg-gray-100"
+                        readonly>
+
+                </div>
+
+                <fieldset class="flex flex-col gap-4">
+
+                    <legend class="font-semibold text-lg mb-3">
+                        Tipo de cuenta
+                    </legend>
+
+                    <label
+                        class="flex items-center gap-4 border-2 border-gray-200 rounded-xl p-4 cursor-pointer hover:border-purple-950">
+
+                        <input
+                            type="radio"
+                            name="accountType"
+                            value="savings"
+                            class="w-5 h-5 accent-purple-950"
+                            required>
+
+                        <span class="material-icons text-purple-950">
+                            savings
+                        </span>
+
+                        <span>
+
+                            <span class="block font-bold">
+                                Cuenta de ahorros
+                            </span>
+
+                            <span class="block text-sm text-gray-500">
+                                Guarda tu dinero y cumple tus metas.
+                            </span>
+
+                        </span>
+
+                    </label>
+
+                    <label
+                        class="flex items-center gap-4 border-2 border-gray-200 rounded-xl p-4 cursor-pointer hover:border-purple-950">
+
+                        <input
+                            type="radio"
+                            name="accountType"
+                            value="checking"
+                            class="w-5 h-5 accent-purple-950"
+                            required>
+
+                        <span class="material-icons text-purple-950">
+                            account_balance_wallet
+                        </span>
+
+                        <span>
+
+                            <span class="block font-bold">
+                                Cuenta corriente
+                            </span>
+
+                            <span class="block text-sm text-gray-500">
+                                Administra tu dinero y tus operaciones.
+                            </span>
+
+                        </span>
+
+                    </label>
+
+                </fieldset>
+
+                <div>
+
+                    <label for="initial-balance"
+                        class="block font-semibold mb-2">
+                        Saldo inicial
+                    </label>
+
+                    <input
+                        type="text"
+                        id="initial-balance"
+                        value="$0 COP"
+                        class="w-full border border-gray-300 rounded-xl p-3 bg-gray-100"
+                        readonly>
+
+                    <p class="text-sm text-gray-500 mt-2">
+                        Podrás depositar dinero después de crear tu cuenta.
+                    </p>
+
+                </div>
+
+                <div class="bg-purple-50 rounded-xl p-4">
+
+                    <div class="flex justify-between gap-3 mb-3">
+
+                        <span>Estado de la cuenta</span>
+
+                        <span class="text-green-700 font-semibold">
+                            Activa
+                        </span>
+
+                    </div>
+
+                    <div class="flex justify-between gap-3">
+
+                        <span>Número de cuenta</span>
+
+                        <span class="font-semibold text-right">
+                            Automático
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <p id="form-message"
+                    class="text-sm text-gray-600"
+                    role="status">
+                    Verificando sesión...
+                </p>
+
+                <button
+                    type="submit"
+                    id="create-account-button"
+                    class="w-full rounded-xl py-4 font-bold text-lg"
+                    style="display: block; width: 100%; padding: 16px; background-color: #3b0764; color: white; border: none; border-radius: 12px; font-weight: bold; cursor: pointer;"
+                    disabled>
+
+                    CREAR NUEVA CUENTA
+
+                </button>
+
+                <a href="./accounts.html"
+                    class="block w-full border-2 border-purple-950 text-purple-950 text-center font-semibold rounded-xl py-3 hover:bg-purple-50">
+
+                    Cancelar
+
+                </a>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <footer class="text-center text-gray-500 text-sm p-6">
+        Nequi Deep | Banca digital
+    </footer>
+
+    <script type="module" src="../js/pages/account-create.js"></script>
+
+</body>
+
+</html>

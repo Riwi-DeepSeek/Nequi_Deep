@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Nequi Deep | Detalle de cuenta</title>
+
+    <link rel="stylesheet" href="../css/output.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+    <header class="navbar">
+
+        <a href="./dashboard.html" class="navbar-brand">
+            Nequi<span style="color: var(--color-acento)"> Deep</span>
+        </a>
+
+    </header>
+
+    <main class="container flex-1 py-8 md:py-12">
+
+        <a href="./accounts.html"
+           class="nav-link inline-flex items-center gap-2 mb-6">
+
+            <span aria-hidden="true">←</span>
+
+            Volver a mis cuentas
+
+        </a>
+
+        <section>
+
+            <div class="mb-8">
+
+                <h2 class="text-h1 font-extrabold mb-2">
+                    Detalle de cuenta
+                </h2>
+
+                <p class="text-texto-secundario text-body">
+                    Consulta la información de tu cuenta bancaria.
+                </p>
+
+            </div>
+
+            <article id="account-detail"
+                     class="card w-full min-w-0"
+                     hidden>
+
+                <div class="border-b pb-5 md:pb-6">
+
+                    <p class="text-texto-secundario text-small">
+                        Saldo de la cuenta
+                    </p>
+
+                    <p id="account-balance"
+                       class="text-display font-extrabold mt-2 break-words">
+                    </p>
+
+                </div>
+
+                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-5 md:gap-6 mt-6">
+
+                    <div class="min-w-0">
+
+                        <dt class="text-texto-secundario text-small">
+                            Tipo de cuenta
+                        </dt>
+
+                        <dd id="account-type"
+                            class="font-semibold mt-1">
+                        </dd>
+
+                    </div>
+
+                    <div class="min-w-0">
+
+                        <dt class="text-texto-secundario text-small">
+                            Número de cuenta
+                        </dt>
+
+                        <dd id="account-number"
+                            class="font-semibold mt-1 break-all">
+                        </dd>
+
+                    </div>
+
+                    <div>
+
+                        <dt class="text-texto-secundario text-small mb-2">
+                            Estado de la cuenta
+                        </dt>
+
+                        <dd id="account-status"
+                            class="badge">
+                        </dd>
+
+                    </div>
+
+                </dl>
+
+                <div id="account-operations"
+                     class="border-t mt-6 pt-6"
+                     hidden>
+
+                    <h3 class="text-h3 font-bold mb-4">
+                        Mover plata
+                    </h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+
+                        <a data-operation-link
+                           href="./deposit.html"
+                           class="btn btn-outline text-center">
+                            Depositar
+                        </a>
+
+                        <a data-operation-link
+                           href="./withdraw.html"
+                           class="btn btn-outline text-center">
+                            Retirar
+                        </a>
+
+                        <a data-operation-link
+                           href="./transfer.html"
+                           class="btn btn-outline text-center">
+                            Transferir
+                        </a>
+
+                    </div>
+
+                </div>
+
+                <div class="border-t mt-6 pt-6">
+
+                    <h3 class="text-h3 font-bold mb-2">
+                        Administrar cuenta
+                    </h3>
+
+                    <p class="text-texto-secundario text-small mb-4">
+                        Controla la disponibilidad de tu cuenta bancaria.
+                    </p>
+
+                    <button
+                        type="button"
+                        id="toggle-account-status"
+                        class="btn btn-primary w-full sm:w-auto"
+                        disabled>
+                    </button>
+
+                </div>
+
+            </article>
+
+            <p id="detail-loading"
+               class="card text-center text-texto-secundario"
+               role="status"
+               hidden>
+
+                Cargando información...
+
+            </p>
+
+            <p id="detail-error"
+               class="card text-center text-error"
+               role="alert"
+               hidden>
+
+                No se pudo consultar la cuenta.
+
+            </p>
+
+        </section>
+
+    </main>
+
+    <footer class="text-center p-5 text-texto-secundario text-small">
+
+        <p>Nequi Deep | Proyecto académico 2026</p>
+
+    </footer>
+
+    <script type="module" src="../js/pages/account-detail.js"></script>
+
+</body>
+
+</html>

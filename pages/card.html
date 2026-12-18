@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mis tarjetas | Nequi Deep</title>
+
+    <link rel="stylesheet" href="../css/output.css">
+
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/icon?family=Material+Icons">
+</head>
+
+<body class="min-h-screen bg-[#F8F5F9] text-[#260027]">
+
+    <header class="bg-[#260027] text-white px-5 py-6">
+
+        <nav class="max-w-6xl mx-auto flex items-center justify-between">
+
+            <a href="./dashboard.html" class="text-2xl font-extrabold">
+                Nequi<span class="text-[#DA0081]">Deep</span>
+            </a>
+
+            <a href="./profile.html"
+                class="flex items-center gap-2 font-semibold">
+
+                <span class="material-icons" aria-hidden="true">
+                    account_circle
+                </span>
+
+                Mi perfil
+
+            </a>
+
+        </nav>
+
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-6 md:px-8 md:py-10">
+
+        <a href="./dashboard.html"
+            class="inline-flex items-center gap-2 font-semibold mb-6 hover:text-[#DA0081]">
+
+            <span class="material-icons" aria-hidden="true">
+                arrow_back
+            </span>
+
+            Volver al inicio
+
+        </a>
+
+        <section class="mb-8">
+
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+
+                <div>
+
+                    <h1 class="text-3xl md:text-4xl font-extrabold">
+                        Mis tarjetas
+                    </h1>
+
+                    <p class="text-gray-500 mt-2">
+                        Tu plata, tus cuentas y el control en tus manos.
+                    </p>
+
+                </div>
+
+                <a href="./account-create.html"
+                    class="flex items-center justify-center gap-2 bg-[#DA0081] text-white rounded-xl px-5 py-3 font-semibold hover:bg-[#B5006B] transition-colors">
+
+                    <span class="material-icons" aria-hidden="true">
+                        add
+                    </span>
+
+                    Nueva cuenta
+
+                </a>
+
+            </div>
+
+        </section>
+
+        <section class="bg-white rounded-2xl shadow-sm p-5 mb-8">
+
+            <div class="flex items-center gap-4">
+
+                <div class="w-14 h-14 shrink-0 rounded-full bg-[#FCE4F1] text-[#DA0081] flex items-center justify-center">
+
+                    <span class="material-icons" aria-hidden="true">
+                        credit_card
+                    </span>
+
+                </div>
+
+                <div>
+
+                    <p class="text-gray-500 text-sm">
+                        Tus tarjetas asociadas
+                    </p>
+
+                    <p id="cards-count" class="text-3xl font-extrabold">
+                        —
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <p id="cards-loading"
+            class="text-center py-10 text-gray-500"
+            role="status">
+
+            Cargando tus tarjetas...
+
+        </p>
+
+        <section id="cards-empty"
+            class="bg-white rounded-2xl shadow-sm p-8 text-center"
+            hidden>
+
+            <span class="material-icons text-[#DA0081]"
+                style="font-size: 60px;"
+                aria-hidden="true">
+                credit_card
+            </span>
+
+            <h2 class="text-xl font-bold mt-4">
+                Aún no tienes tarjetas asociadas
+            </h2>
+
+            <p class="text-gray-500 my-4">
+                Abre tu primera cuenta y comienza a manejar tu plata.
+            </p>
+
+            <a href="./account-create.html"
+                class="inline-block bg-[#DA0081] text-white rounded-xl px-6 py-3 font-semibold hover:bg-[#B5006B]">
+
+                Abrir mi primera cuenta
+
+            </a>
+
+        </section>
+
+        <section id="cards-error"
+            class="bg-white rounded-2xl shadow-sm p-8 text-center"
+            role="alert"
+            hidden>
+
+            <span class="material-icons text-red-600 text-4xl"
+                aria-hidden="true">
+                error_outline
+            </span>
+
+            <p id="cards-error-message"
+                class="text-red-600 font-semibold my-4">
+
+                No se pudieron cargar tus tarjetas.
+
+            </p>
+
+            <button type="button"
+                id="cards-retry"
+                class="border border-[#DA0081] text-[#DA0081] rounded-xl px-6 py-3 font-semibold hover:bg-[#FCE4F1]">
+
+                Reintentar
+
+            </button>
+
+        </section>
+
+        <section id="cards-list"
+            class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"
+            aria-label="Tarjetas asociadas a tus cuentas"
+            aria-live="polite">
+
+        </section>
+
+        <template id="card-template">
+
+            <article class="min-w-0 bg-white rounded-3xl shadow-md p-4 flex flex-col gap-4">
+
+                <div
+                    class="relative isolate overflow-hidden rounded-2xl text-white p-5 min-h-[250px] flex flex-col justify-between shadow-lg"
+                    style="background: linear-gradient(135deg, #260027 0%, #410039 50%, #85004F 100%);">
+
+                    <svg class="absolute inset-0 w-full h-full pointer-events-none"
+                        viewBox="0 0 400 260"
+                        preserveAspectRatio="xMidYMid slice"
+                        aria-hidden="true">
+
+                        <path
+                            d="M280 -50 C100 70 480 120 270 310"
+                            fill="none"
+                            stroke="#DA0081"
+                            stroke-width="65"
+                            opacity="0.55" />
+
+                        <path
+                            d="M350 -50 C170 70 550 120 340 310"
+                            fill="none"
+                            stroke="#FF79C6"
+                            stroke-width="35"
+                            opacity="0.45" />
+
+                        <path
+                            d="M-50 200 Q100 60 210 300"
+                            fill="none"
+                            stroke="#A90075"
+                            stroke-width="45"
+                            opacity="0.4" />
+
+                    </svg>
+
+                    <div class="relative flex justify-between items-start gap-3">
+
+                        <div>
+
+                            <p class="text-3xl font-extrabold tracking-tight">
+                                nequi<span class="text-[#FF70BF]">.</span>
+                            </p>
+
+                            <p class="text-xs tracking-widest text-pink-200 mt-1">
+                                DEEP
+                            </p>
+
+                        </div>
+
+                        <span data-card="status"
+                            class="text-xs font-bold px-3 py-1 rounded-full">
+                        </span>
+
+                    </div>
+
+                    <div class="relative flex justify-between items-center mt-6">
+
+                        <div class="flex items-center gap-3">
+
+                            <svg width="48"
+                                height="37"
+                                viewBox="0 0 48 37"
+                                aria-hidden="true">
+
+                                <rect x="1"
+                                    y="1"
+                                    width="46"
+                                    height="35"
+                                    rx="7"
+                                    fill="#D7C5A0"
+                                    stroke="#A18E6C" />
+
+                                <rect x="15"
+                                    y="9"
+                                    width="18"
+                                    height="19"
+                                    rx="4"
+                                    fill="none"
+                                    stroke="#877455" />
+
+                                <path
+                                    d="M1 12 H15 M1 25 H15 M33 12 H47 M33 25 H47 M24 1 V9 M24 28 V36"
+                                    fill="none"
+                                    stroke="#877455" />
+
+                            </svg>
+
+                            <span class="material-icons text-white"
+                                style="font-size: 30px;"
+                                aria-hidden="true">
+
+                                contactless
+
+                            </span>
+
+                        </div>
+
+                        <span data-card="type"
+                            class="text-xs font-semibold text-right">
+                        </span>
+
+                    </div>
+
+                    <div class="relative mt-5">
+
+                        <p data-card="number"
+                            class="text-lg sm:text-xl font-semibold tracking-widest break-words">
+                        </p>
+
+                        <p class="text-xs text-pink-100 mt-1">
+                            Número de cuenta
+                        </p>
+
+                    </div>
+
+                    <div class="relative flex justify-between items-end gap-3 mt-5">
+
+                        <div class="min-w-0">
+
+                            <p class="text-xs text-pink-200 uppercase">
+                                Titular de la cuenta
+                            </p>
+
+                            <p data-card="owner"
+                                class="text-sm font-bold uppercase break-words mt-1">
+                            </p>
+
+                        </div>
+
+                        <div class="shrink-0 text-right">
+
+                            <p class="text-xl font-extrabold italic">
+                                deep.
+                            </p>
+
+                            <p class="text-[10px] tracking-widest">
+                                DIGITAL
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="px-2 py-3">
+
+                    <p class="text-sm text-gray-500">
+                        Saldo disponible
+                    </p>
+
+                    <p data-card="balance"
+                        class="text-3xl font-extrabold text-[#260027] mt-1 break-words">
+                    </p>
+
+                    <div class="flex items-center gap-2 mt-3">
+
+                        <span class="material-icons text-[#DA0081]"
+                            style="font-size: 18px;"
+                            aria-hidden="true">
+
+                            verified_user
+
+                        </span>
+
+                        <p class="text-xs text-gray-500">
+                            Asociada a tu cuenta Nequi Deep
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <a data-card="detail"
+                    class="flex items-center justify-center gap-2 w-full mt-auto border-2 border-[#DA0081] text-[#DA0081] font-bold rounded-xl py-3 hover:bg-[#DA0081] hover:text-white transition-colors">
+
+                    Ver detalle
+
+                    <span class="material-icons" aria-hidden="true">
+                        arrow_forward
+                    </span>
+
+                </a>
+
+            </article>
+
+        </template>
+
+        <section class="bg-[#FCE4F1] rounded-2xl p-5 mt-8">
+
+            <div class="flex items-start gap-3">
+
+                <span class="material-icons text-[#DA0081]" aria-hidden="true">
+                    verified_user
+                </span>
+
+                <div>
+
+                    <h2 class="font-bold text-[#260027]">
+                        Tu seguridad es lo primero
+                    </h2>
+
+                    <p class="text-sm text-gray-600 mt-1">
+                        Estas tarjetas son representaciones digitales de tus
+                        cuentas dentro de Nequi Deep. No son tarjetas de pago
+                        emitidas.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="text-center text-sm text-gray-500 py-8">
+
+        Nequi Deep | Banca digital 2026
+
+    </footer>
+
+    <script type="module" src="../js/pages/card.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Nequi Deep | Inicio de sesión</title>
+
+    <link rel="stylesheet" href="../css/output.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body>
+
+    <main class="auth-page">
+
+        <section class="auth-container grid grid-cols-1 md:grid-cols-2">
+
+            <!-- Panel de presentación -->
+            <div class="auth-presentation">
+
+                <header class="auth-brand">
+                    <h1>Nequi <span>Deep</span></h1>
+                </header>
+
+                <div class="auth-message">
+                    <h2>Tu dinero, a tu manera</h2>
+                    <p>Administra tu dinero de manera sencilla.</p>
+                </div>
+
+                <div class="auth-illustration">
+                    <img
+                        src="/assets/img/login-finanza.png"
+                        alt="Ilustración de un celular con elementos financieros digitales"
+                    >
+                </div>
+
+            </div>
+
+            <!-- Panel del formulario -->
+            <div class="auth-content">
+
+                <div class="card auth-card">
+
+                    <h2 class="text-h1 font-extrabold mb-2">
+                        Inicia sesión
+                    </h2>
+
+                    <p class="text-texto-secundario mb-6">
+                        ¡Qué bueno tenerte de vuelta!
+                    </p>
+
+                    <form id="login-form" method="post"
+                        class="flex flex-col gap-5">
+
+                        <!-- Correo electrónico -->
+                        <div class="form-field flex flex-col gap-2">
+
+                            <label for="email" class="form-label">
+                                Correo electrónico
+                            </label>
+
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                placeholder="Ingresa tu correo"
+                                autocomplete="email"
+                                required
+                                aria-describedby="email-error"
+                                class="input-field"
+                            >
+
+                            <p id="email-error" class="field-error" hidden></p>
+
+                        </div>
+
+                        <!-- Contraseña -->
+                        <div class="form-field flex flex-col gap-2">
+
+                            <label for="password" class="form-label">
+                                Contraseña
+                            </label>
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Ingresa tu contraseña"
+                                autocomplete="current-password"
+                                required
+                                aria-describedby="password-error"
+                                class="input-field"
+                            >
+
+                            <p id="password-error" class="field-error" hidden></p>
+
+                        </div>
+
+                        <!-- Mensajes del formulario -->
+                        <div id="login-feedback" role="status"></div>
+
+                        <!-- Botón de ingreso -->
+                        <button
+                            type="submit"
+                            class="btn btn-primary w-full"
+                            disabled
+                        >
+                            Ingresar
+                        </button>
+
+                    </form>
+
+                    <!-- Enlace al registro -->
+                    <p class="login-register text-center mt-6">
+                        ¿Todavía no tienes una cuenta?
+
+                        <a href="./register.html" class="font-semibold hover:underline">
+                            <span style="color: var(--color-acento)">Regístrate</span>
+                        </a>
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <footer class="auth-footer">
+            <p>Nequi Deep | Proyecto académico 2026</p>
+        </footer>
+
+    </main>
+
+    <script type="module" src="../js/pages/login.js"></script>
+
+</body>
+</html>

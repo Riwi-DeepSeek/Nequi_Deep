@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Nequi Deep | Mis cuentas</title>
+
+    <link rel="stylesheet" href="../css/output.css">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/icon?family=Material+Icons">
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+    <header class="navbar">
+
+        <a href="./dashboard.html" class="navbar-brand">
+            Nequi<span style="color: var(--color-acento)"> Deep</span>
+        </a>
+
+        <a href="./account-create.html"
+           class="btn btn-primary btn-add-account"
+           aria-label="Nueva cuenta">
+
+            <span aria-hidden="true">+</span>
+
+            <span class="btn-add-account-label">
+                Nueva cuenta
+            </span>
+
+        </a>
+
+    </header>
+
+    <main class="container flex-1 py-8 md:py-12">
+
+        <a href="./dashboard.html"
+           class="nav-link inline-flex items-center gap-2 mb-6">
+
+            <span class="material-icons" aria-hidden="true">
+                arrow_back
+            </span>
+
+            Volver al inicio
+
+        </a>
+
+        <section>
+
+            <div class="mb-8">
+
+                <h2 class="text-h1 font-extrabold mb-2">
+                    Mis cuentas
+                </h2>
+
+                <p class="text-texto-secundario text-body">
+                    Consulta y administra tus cuentas bancarias.
+                </p>
+
+            </div>
+
+            <p id="accounts-loading"
+               class="card text-center text-texto-secundario"
+               role="status"
+               hidden>
+
+                Cargando cuentas...
+
+            </p>
+
+            <p id="accounts-empty"
+               class="card text-center text-texto-secundario"
+               hidden>
+
+                Todavía no tienes cuentas registradas.
+
+            </p>
+
+            <p id="accounts-error"
+               class="card text-center text-error"
+               role="alert"
+               hidden>
+
+                No se pudieron cargar las cuentas.
+
+            </p>
+
+            <div id="accounts-list"
+                 class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+
+            </div>
+
+            <template id="account-template">
+
+                <article class="card card-interactive w-full min-w-0">
+
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+
+                        <h3 class="account-type text-h3 font-bold">
+                        </h3>
+
+                        <span class="account-status badge">
+                        </span>
+
+                    </div>
+
+                    <div class="mt-5">
+
+                        <p class="text-texto-secundario text-small">
+                            Número de cuenta
+                        </p>
+
+                        <p class="account-number font-semibold break-all mt-1">
+                        </p>
+
+                    </div>
+
+                    <div class="mt-5">
+
+                        <p class="text-texto-secundario text-small">
+                            Saldo de la cuenta
+                        </p>
+
+                        <p class="account-balance text-display font-extrabold break-words mt-1">
+                        </p>
+
+                    </div>
+
+                    <a class="account-link btn btn-outline w-full mt-6">
+
+                        Ver detalle
+
+                        <span class="material-icons" aria-hidden="true">
+                            arrow_forward
+                        </span>
+
+                    </a>
+
+                </article>
+
+            </template>
+
+        </section>
+
+    </main>
+
+    <footer class="text-center p-5 text-texto-secundario text-small">
+
+        <p>Nequi Deep | Proyecto académico 2026</p>
+
+    </footer>
+
+    <script type="module" src="../js/pages/accounts.js"></script>
+
+</body>
+
+</html>

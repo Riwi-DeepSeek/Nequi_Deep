@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <title>Nequi Deep | Registro</title>
+    <link rel="stylesheet" href="/css/output.css">
+    <link rel="stylesheet" href="../css/registro.css">
+</head>
+
+<body>
+
+    <main class="auth-page">
+
+        <section class="auth-container grid grid-cols-1 md:grid-cols-2
+        max-w-7xl mx-auto rounded-3xl overflow-hidden shadow-xl">
+
+            <!-- PANEL DE PRESENTACIÓN -->
+
+            <div class="auth-presentation flex flex-col justify-center items-center p-6 sm:p-10 bg-boton-secundario text-white">
+
+                <!-- Marca -->
+
+                <header class="w-full max-w-lg mb-8">
+                    <h1 class="text-2xl sm:text-3xl font-extrabold">
+                        Nequi <span class="text-acento">Deep</span>
+                    </h1>
+                </header>
+
+                <!-- Mensaje de bienvenida -->
+
+                <div class="w-full max-w-lg text-center lg:text-left">
+
+                    <h2 class="text-3xl sm:text-4xl font-extrabold mb-4">
+                        Empieza a manejar tu dinero a tu manera
+                    </h2>
+
+                    <p class="text-base sm:text-lg">
+                        Crea tu cuenta y descubre una forma sencilla
+                        de administrar tu dinero.
+                    </p>
+
+                </div>
+
+                <!-- Imagen de presentación -->
+
+                <img
+                    src="/assets/img/login-finanza.png"
+                    alt="Ilustración de un celular con elementos de banca digital"
+                    class="w-full max-w-sm object-contain mt-6"
+                >
+
+            </div>
+
+
+            <!-- PANEL DEL FORMULARIO -->
+
+            <div class="auth-content flex justify-center items-center p-4 sm:p-8 lg:p-12">
+
+                <div class="card w-full max-w-2xl">
+
+                    <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">
+                        Crea tu cuenta
+                    </h2>
+
+                    <p class="text-texto-secundario mb-6">
+                        Completa los siguientes datos para registrarte.
+                    </p>
+
+
+                    <!-- FORMULARIO -->
+
+                    <form id="register-form" method="post" class="flex flex-col gap-6" novalidate>
+
+
+                        <!-- INFORMACIÓN PERSONAL -->
+
+                        <fieldset class="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+
+                            <legend class="font-semibold text-lg mb-4">
+                                Información personal
+                            </legend>
+
+
+                            <!-- Nombre completo -->
+
+                            <div class="form-field flex flex-col gap-2 min-w-0">
+
+                                <label for="name" class="form-label">
+                                    Nombre completo
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="name"
+                                    name="name"
+                                    placeholder="Ingresa tu nombre completo"
+                                    autocomplete="name"
+                                    minlength="3"
+                                    maxlength="100"
+                                    required
+                                    aria-describedby="name-error"
+                                    class="input-field"
+                                >
+
+                                <p id="name-error" class="field-error" hidden></p>
+
+                            </div>
+
+
+                            <!-- Documento de identidad -->
+
+                            <div class="form-field flex flex-col gap-2 min-w-0">
+
+                                <label for="document" class="form-label">
+                                    Documento de identidad
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="document"
+                                    name="document"
+                                    placeholder="Ingresa tu documento"
+                                    inputmode="numeric"
+                                    minlength="6"
+                                    maxlength="10"
+                                    pattern="[0-9]{6,10}"
+                                    required
+                                    aria-describedby="document-error"
+                                    class="input-field"
+                                >
+
+                                <p id="document-error" class="field-error" hidden></p>
+
+                            </div>
+
+
+                            <!-- Fecha de nacimiento -->
+
+                            <div class="form-field flex flex-col gap-2 min-w-0">
+
+                                <label for="birthDate" class="form-label">
+                                    Fecha de nacimiento
+                                </label>
+
+                                <input
+                                    type="date"
+                                    id="birthDate"
+                                    name="birthDate"
+                                    autocomplete="bday"
+                                    required
+                                    aria-describedby="birthDate-error"
+                                    class="input-field"
+                                >
+
+                                <p id="birthDate-error" class="field-error" hidden></p>
+
+                            </div>
+
+
+                            <!-- Número de celular -->
+
+                            <!-- CELULAR -->
+
+                            <div class="form-field flex flex-col gap-2 min-w-0">
+
+                                <label for="phone" class="form-label">
+                                    Número de celular
+                                </label>
+
+                                <div class="phone-container">
+
+                                    <span class="phone-prefix">
+                                        +57
+                                    </span>
+
+                                    <input
+                                        type="tel"
+                                        id="phone"
+                                        name="phone"
+                                        placeholder="3001234567"
+                                        inputmode="numeric"
+                                        autocomplete="tel-national"
+                                        minlength="10"
+                                        maxlength="10"
+                                        pattern="3[0-9]{9}"
+                                        required
+                                        aria-describedby="phone-help phone-error"
+                                        class="input-field"
+                                    >
+
+                                </div>
+
+                                <small id="phone-help" class="registration-help">
+                                    Ingresa 10 dígitos comenzando por 3.
+                                </small>
+
+                                <p
+                                    id="phone-error"
+                                    class="field-error"
+                                    aria-live="polite"
+                                    hidden
+                                ></p>
+
+                            </div>
+
+
+                            <!-- Correo electrónico -->
+
+                            <div class="form-field flex flex-col gap-2 min-w-0 sm:col-span-2">
+
+                                <label for="email" class="form-label">
+                                    Correo electrónico
+                                </label>
+
+                                <input
+                                    type="email"
+                                    id="email"
+                                    name="email"
+                                    placeholder="Ingresa tu correo electrónico"
+                                    autocomplete="email"
+                                    maxlength="254"
+                                    required
+                                    aria-describedby="email-error"
+                                    class="input-field"
+                                >   
+
+                                <p id="email-error" class="field-error" hidden></p>
+
+                            </div>
+
+                        </fieldset>
+
+
+                        <!-- SEGURIDAD DE LA CUENTA -->
+
+                        <fieldset class="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+
+                            <legend class="font-semibold text-lg mb-4">
+                                Seguridad de tu cuenta
+                            </legend>
+
+
+                            <!-- Contraseña -->
+
+                            <!-- CONTRASEÑA -->
+
+                            <div class="form-field flex flex-col gap-2 min-w-0">
+
+                                <label for="password" class="form-label">
+                                    Crear contraseña
+                                </label>
+
+                                <input
+                                    type="password"
+                                    id="password"
+                                    name="password"
+                                    placeholder="Ingresa tu contraseña"
+                                    autocomplete="new-password"
+                                    minlength="8"
+                                    required
+                                    aria-describedby="password-error password-requirements"
+                                    class="input-field"
+                                >
+
+                                <p
+                                    id="password-error"
+                                    class="field-error"
+                                    aria-live="polite"
+                                    hidden
+                                ></p>
+
+                                <div class="password-requirements-container">
+
+                                    <p class="password-requirements-title">
+                                        Tu contraseña debe cumplir con:
+                                    </p>
+
+                                    <ul
+                                        id="password-requirements"
+                                        class="password-requirements"
+                                    >
+
+                                        <li id="req-length">
+                                            Entre 8 y 128 caracteres
+                                        </li>
+
+                                        <li id="req-uppercase">
+                                            Una letra mayúscula
+                                        </li>
+
+                                        <li id="req-lowercase">
+                                            Una letra minúscula
+                                        </li>
+
+                                        <li id="req-number">
+                                            Un número
+                                        </li>
+
+                                        <li id="req-special">
+                                            Un carácter especial
+                                        </li>
+
+                                        <li id="req-uncommon">
+                                            Evitar contraseñas comunes
+                                        </li>
+
+                                    </ul>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- Confirmar contraseña -->
+
+                            <!-- CONFIRMAR CONTRASEÑA -->
+
+                            <div class="form-field flex flex-col gap-2 min-w-0">
+
+                                <label for="confirmPassword" class="form-label">
+                                    Confirmar contraseña
+                                </label>
+
+                                <input
+                                    type="password"
+                                    id="confirmPassword"
+                                    name="confirmPassword"
+                                    placeholder="Repite tu contraseña"
+                                    autocomplete="new-password"
+                                    minlength="8"
+                                    required
+                                    aria-describedby="confirmPassword-error"
+                                    class="input-field"
+                                >
+
+                                <p
+                                    id="confirmPassword-error"
+                                    class="field-error"
+                                    aria-live="polite"
+                                    hidden
+                                ></p>
+
+                                <label class="show-password-container">
+
+                                    <input
+                                        type="checkbox"
+                                        id="show-password"
+                                    >
+
+                                    Mostrar contraseñas
+
+                                </label>
+
+                            </div>
+
+                        </fieldset>
+
+
+                        <!-- MENSAJES DE FEEDBACK -->
+
+                        <div id="register-feedback" role="status"></div>
+
+
+                        <!-- BOTÓN DE REGISTRO -->
+
+                        <div class="form-actions">
+
+                            <button
+                                type="submit"
+                                disabled
+                                class="btn btn-primary w-full"
+                            >
+                                Crear cuenta
+                            </button>
+
+                        </div>
+
+                    </form>
+
+
+                    <!-- ENLACE AL INICIO DE SESIÓN -->
+
+                    <p class="text-center mt-6">
+                        ¿Ya tienes una cuenta?
+
+                        <a
+                            href="./login.html"
+                            class="font-semibold text-acento hover:underline"
+                        >
+                            Inicia sesión
+                        </a>
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- PIE DE PÁGINA -->
+
+    <footer class="text-center p-4 text-texto-secundario">
+        <p>Nequi Deep | Proyecto académico 2026</p>
+    </footer>
+
+
+    <script type="module" src="../js/pages/register.js"></script>
+
+</body>
+</html>

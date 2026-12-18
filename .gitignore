@@ -1,0 +1,4 @@
+node_modules/
+
+# Archivos generados para el despliegue
+/public/

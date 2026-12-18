@@ -1,0 +1,42 @@
+{
+  "name": "nequi_deep",
+  "version": "1.0.0",
+  "description": "Prototipo académico de banca en línea inspirado en Nequi, con HTML, TailwindCSS, JavaScript y JSON Server.",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+"scripts": {
+  "start": "npm run api",
+  "api": "node server/api.cjs",
+  "css": "tailwindcss -i ./css/input.css -o ./css/output.css --watch",
+  "css:build": "tailwindcss -i ./css/input.css -o ./css/output.css",
+  "test": "npm run test:auth && npm run test:operations && npm run test:transfers && npm run test:accounts && npm run test:history",
+  "test:auth": "bash tests/auth-crud.sh",
+  "test:operations": "node --test tests/operations.test.cjs",
+  "test:transfers": "node --test tests/transfers.test.cjs",
+  "test:accounts": "node --test tests/accounts.test.cjs",
+  "test:history": "node --test tests/history.test.cjs"
+},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Riwi-DeepSeek/Nequi_Deep.git"
+  },
+  "keywords": [
+    "banca",
+    "json-server",
+    "tailwindcss",
+    "prototipo"
+  ],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Riwi-DeepSeek/Nequi_Deep/issues"
+  },
+  "homepage": "https://github.com/Riwi-DeepSeek/Nequi_Deep#readme",
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "json-server": "0.17.4",
+    "tailwindcss": "4.3.5"
+  }
+}

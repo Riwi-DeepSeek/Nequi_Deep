@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Nequi Deep | Metas</title>
+
+    <link rel="stylesheet" href="../css/output.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script type="module" src="../js/pages/goals.js"></script>
+</head>
+
+<body class="min-h-screen bg-fondo lg:flex">
+
+    <aside class="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-linear-180 from-[#260027] to-[#3B0647] p-6 text-white lg:flex">
+        <a href="./dashboard.html" class="text-h2 font-extrabold">Nequi <span class="text-acento">Deep</span></a>
+
+        <nav class="mt-10" aria-label="Menú principal">
+            <ul class="flex flex-col gap-2 font-semibold">
+                <li>
+                    <a href="./dashboard.html" class="flex items-center gap-3 rounded-2xl px-4 py-3 text-[#E5D8EA] hover:bg-white/10 hover:text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
+                        Inicio
+                    </a>
+                </li>
+                <li>
+                    <a href="./accounts.html" class="flex items-center gap-3 rounded-2xl px-4 py-3 text-[#E5D8EA] hover:bg-white/10 hover:text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2" /><path d="M2 10h20" /></svg>
+                        Cuentas
+                    </a>
+                </li>
+                <li>
+                    <a href="./goals.html" aria-current="page" class="flex items-center gap-3 rounded-2xl bg-acento px-4 py-3 shadow-elevated">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></svg>
+                        Metas
+                    </a>
+                </li>
+                <li>
+                    <a href="./profile.html" class="flex items-center gap-3 rounded-2xl px-4 py-3 text-[#E5D8EA] hover:bg-white/10 hover:text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                        Perfil
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="mt-auto flex flex-col gap-4">
+            <div class="rounded-[1.5rem] bg-white/10 p-5 text-center">
+                <svg class="mx-auto text-[#FFB547]" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 18h20l-2-11-5 4-3-7-3 7-5-4z" /></svg>
+                <p class="mt-2 text-small text-[#E5D8EA]">Descubre más beneficios con Nequi Deep</p>
+                <a href="./accounts.html" class="btn mt-3 w-full bg-white py-2 text-texto-principal hover:opacity-90">Explorar</a>
+            </div>
+            <button type="button" data-logout class="flex items-center gap-3 rounded-2xl px-4 py-3 font-semibold text-[#E5D8EA] hover:bg-white/10 hover:text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" x2="9" y1="12" y2="12" /></svg>
+                Cerrar sesión
+            </button>
+        </div>
+    </aside>
+
+    <div class="min-w-0 flex-1 pb-28 lg:pb-8">
+
+        <header class="rounded-b-[2rem] bg-linear-145 from-[#260027] to-[#3B0647] px-6 pb-28 pt-6 text-white lg:hidden">
+            <div class="flex items-center justify-between">
+                <a href="./dashboard.html" class="flex items-center gap-2 font-semibold text-[#E5D8EA] hover:text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+                    Inicio
+                </a>
+                <button type="button" data-logout class="rounded-full p-2 hover:bg-white/10" aria-label="Cerrar sesión">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+                </button>
+            </div>
+            <h1 class="mt-6 text-h1 font-extrabold">Tus metas</h1>
+            <p class="text-[#E5D8EA]">Separa plata para lo que sueñas.</p>
+        </header>
+
+        <div class="hidden items-center justify-end gap-4 px-8 pt-6 lg:flex">
+            <a href="./profile.html" data-user-initial class="grid h-11 w-11 place-items-center rounded-full bg-boton-secundario font-extrabold text-white" aria-label="Ir a mi perfil">U</a>
+        </div>
+
+        <main class="mx-auto -mt-20 flex max-w-6xl flex-col gap-6 px-4 lg:mt-6 lg:px-8">
+
+            <section class="card relative overflow-hidden rounded-[1.5rem] bg-linear-120 from-white via-white to-[#EBD9F5] shadow-elevated lg:p-8" aria-labelledby="summary-title" aria-live="polite">
+                <div class="hidden lg:block">
+                    <h1 class="text-display font-extrabold">Tus metas</h1>
+                    <p class="mt-1 text-texto-secundario">Separa plata para lo que sueñas.</p>
+                </div>
+
+                <h2 id="summary-title" class="sr-only">Resumen</h2>
+
+                <div id="summary-loading" class="grid gap-4 sm:grid-cols-2 lg:mt-8" hidden>
+                    <div class="h-20 animate-pulse rounded-2xl bg-fondo"></div>
+                    <div class="h-20 animate-pulse rounded-2xl bg-fondo"></div>
+                </div>
+
+                <div id="summary-content" class="relative z-10 grid gap-4 sm:grid-cols-2 lg:mt-8">
+                    <div>
+                        <p class="text-small font-bold">Guardado en metas</p>
+                        <p id="saved-total" class="text-display font-extrabold text-acento">$ 0</p>
+                        <p class="text-small text-texto-secundario">En <span id="goals-count">0</span> meta(s)</p>
+                    </div>
+                    <div>
+                        <p class="text-small font-bold">Tu saldo disponible</p>
+                        <p id="available-balance" class="text-display font-extrabold">$ 0</p>
+                        <p class="text-small text-texto-secundario">Lo que tienes en tus cuentas</p>
+                    </div>
+                </div>
+
+                <button type="button" id="new-goal-button" class="btn btn-primary relative z-10 mt-5 py-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14" /><path d="M5 12h14" /></svg>
+                    Nueva meta
+                </button>
+
+                <svg class="pointer-events-none absolute bottom-4 right-4 hidden w-1/3 max-w-xs text-acento opacity-60 sm:block" viewBox="0 0 300 90" fill="none" aria-hidden="true">
+                    <path d="M0 80 L 60 65 L 120 70 L 180 40 L 240 30 L 300 5" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </section>
+
+            <section aria-labelledby="goals-title" aria-live="polite">
+                <div class="mb-3 flex items-center justify-between gap-4 px-2">
+                    <h2 id="goals-title" class="text-h3 font-bold">Tus metas activas</h2>
+                </div>
+
+                <div id="goals-loading" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" hidden>
+                    <div class="card h-44 animate-pulse rounded-[1.5rem]"></div>
+                    <div class="card h-44 animate-pulse rounded-[1.5rem]"></div>
+                    <div class="card h-44 animate-pulse rounded-[1.5rem]"></div>
+                </div>
+
+                <div id="goals-empty" class="card rounded-[1.5rem] text-center" hidden>
+                    <p class="font-bold">Aún no tienes metas.</p>
+                    <p class="mb-4 text-small text-texto-secundario">Crea la primera y empieza a guardar para ese viaje, ese celular o lo que quieras.</p>
+                    <button type="button" id="empty-new-goal-button" class="btn btn-primary">Crear mi primera meta</button>
+                </div>
+
+                <div id="goals-error" class="card rounded-[1.5rem] text-center" role="alert" hidden>
+                    <p class="font-bold text-error">No pudimos cargar tus metas.</p>
+                    <p class="mb-4 text-small text-texto-secundario">Revisa tu conexión e inténtalo de nuevo.</p>
+                    <button type="button" id="goals-retry" class="btn btn-outline">Reintentar</button>
+                </div>
+
+                <ul id="goals-list" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></ul>
+
+                <template id="goal-card-template">
+                    <li class="card flex flex-col gap-3 rounded-[1.5rem] border-l-4 border-l-acento">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex min-w-0 items-center gap-3">
+                                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#FCE4F1] text-acento" aria-hidden="true">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></svg>
+                                </span>
+                                <h3 data-field="name" class="truncate font-bold">Meta</h3>
+                            </div>
+                            <button type="button" data-action="delete" class="rounded-full p-2 text-texto-secundario hover:bg-fondo hover:text-error" aria-label="Borrar meta">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
+                            </button>
+                        </div>
+                        <div>
+                            <p class="text-caption text-texto-secundario">Ahorrado</p>
+                            <p data-field="amount" class="text-h2 font-extrabold">$ 0</p>
+                        </div>
+                        <span data-field="end-date" class="badge badge-info self-start">Sin fecha de fin</span>
+                        <button type="button" data-action="add" class="btn btn-outline mt-auto py-2">Agregar dinero</button>
+                    </li>
+                </template>
+            </section>
+
+            <footer class="auth-footer py-2">
+                <p>Nequi Deep | Proyecto académico 2026</p>
+            </footer>
+        </main>
+    </div>
+
+    <dialog id="goal-dialog" class="m-auto w-[calc(100%-2rem)] max-w-md rounded-[1.5rem] p-0 text-texto-principal shadow-elevated backdrop:bg-[#260027]/60" aria-labelledby="goal-dialog-title">
+        <form id="goal-form" class="flex flex-col gap-4 p-6" novalidate>
+            <h2 id="goal-dialog-title" class="text-h3 font-bold">Nueva meta</h2>
+
+            <div class="form-group">
+                <label for="goal-name" class="form-label">Nombre de la meta</label>
+                <input type="text" id="goal-name" name="name" class="input-field" maxlength="40" placeholder="Ej: Viaje a Cartagena" required>
+            </div>
+
+            <div class="form-group">
+                <label for="goal-end-date" class="form-label">Fecha de fin <span class="font-normal text-texto-secundario">(opcional)</span></label>
+                <input type="date" id="goal-end-date" name="endDate" class="input-field">
+            </div>
+
+            <div class="form-group">
+                <label for="goal-amount" class="form-label">¿Cuánto quieres guardar ahora?</label>
+                <input type="number" id="goal-amount" name="amount" class="input-field" min="0" step="1" inputmode="numeric" placeholder="0" required>
+            </div>
+
+            <div class="form-group">
+                <label for="goal-account" class="form-label">Sale de la cuenta</label>
+                <select id="goal-account" name="accountId" class="input-field" required></select>
+                <p class="form-hint">Si borras la meta, el dinero vuelve a esta cuenta.</p>
+            </div>
+
+            <p id="goal-form-error" class="form-message form-message-error" role="alert" hidden></p>
+
+            <div class="flex justify-end gap-3">
+                <button type="button" data-close-dialog class="btn btn-outline py-2">Cancelar</button>
+                <button type="submit" class="btn btn-primary py-2">Crear meta</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="add-dialog" class="m-auto w-[calc(100%-2rem)] max-w-md rounded-[1.5rem] p-0 text-texto-principal shadow-elevated backdrop:bg-[#260027]/60" aria-labelledby="add-dialog-title">
+        <form id="add-form" class="flex flex-col gap-4 p-6" novalidate>
+            <h2 id="add-dialog-title" class="text-h3 font-bold">Agregar a <span id="add-goal-name">la meta</span></h2>
+
+            <div class="form-group">
+                <label for="add-amount" class="form-label">Monto</label>
+                <input type="number" id="add-amount" name="amount" class="input-field" min="1" step="1" inputmode="numeric" placeholder="0" required>
+            </div>
+
+            <div class="form-group">
+                <label for="add-account" class="form-label">Sale de la cuenta</label>
+                <select id="add-account" name="accountId" class="input-field" required></select>
+                <p class="form-hint">El dinero de una meta no se puede sacar; solo vuelve si la borras.</p>
+            </div>
+
+            <p id="add-form-error" class="form-message form-message-error" role="alert" hidden></p>
+
+            <div class="flex justify-end gap-3">
+                <button type="button" data-close-dialog class="btn btn-outline py-2">Cancelar</button>
+                <button type="submit" class="btn btn-primary py-2">Agregar</button>
+            </div>
+        </form>
+    </dialog>
+
+    <nav class="fixed inset-x-0 bottom-0 rounded-t-[1.5rem] bg-white shadow-elevated lg:hidden" aria-label="Navegación principal">
+        <ul class="flex items-center justify-around px-4 py-3 text-caption font-semibold">
+            <li>
+                <a href="./dashboard.html" class="flex flex-col items-center gap-1 text-texto-secundario hover:text-acento">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
+                    Inicio
+                </a>
+            </li>
+            <li>
+                <a href="./profile.html" class="flex flex-col items-center gap-1 text-texto-secundario hover:text-acento">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                    Perfil
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+</body>
+
+</html>
