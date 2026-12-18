@@ -1,5 +1,7 @@
 const { randomUUID } = require("node:crypto");
-
+const {
+    verifyPassword,
+} = require("./passwords.cjs");
 
 // ======================================================
 // SCRUM-88 — HISTORIAL DE MOVIMIENTOS
@@ -61,7 +63,13 @@ module.exports = function history(app, db, router) {
     // POST /sessions
     // ==================================================
 
-    app.post("/sessions", (req, res) => {
+    // ==================================================
+    // INICIAR SESIÓN CON CONTRASEÑAS HASHEADAS
+    // POST /sessions
+    // ==================================================
+
+    app.post("/sessions", async (req, res) => {
+
 
         const {
             email,
@@ -69,57 +77,74 @@ module.exports = function history(app, db, router) {
         } = req.body || {};
 
 
-        // Buscar usuario mediante sus credenciales
+        // Buscar usuario únicamente por correo
 
-        const user = db.getState().users.find(u =>
-            typeof email === "string" &&
-            email &&
-            typeof password === "string" &&
-            password &&
-            u.email === email &&
-            u.password === password
+        const user = db.getState().users.find(
+            user => user.email === email
         );
 
 
-        // Credenciales incorrectas
+        const hash = user?.passwordHash;
 
-        if (!user) {
-            return res.status(401).json({
-                message: "Correo o contraseña incorrectos.",
+
+        try {
+
+
+            // Verificar contraseña mediante scrypt
+
+            if (
+                !user ||
+                !await verifyPassword(password, hash) ||
+
+                !db.getState().users.some(item =>
+                    item.id === user.id &&
+                    item.passwordHash === hash
+                )
+            ) {
+                return res.status(401).json({
+                    message: "Correo o contraseña incorrectos.",
+                });
+            }
+
+
+            // Generar token de sesión
+
+            const token = randomUUID();
+
+
+            const {
+                id,
+                name,
+                role,
+            } = user;
+
+
+            // Duración de ocho horas
+
+            sessions.set(token, {
+                id,
+                expires: Date.now() + 8 * 3600000,
+            });
+
+
+            // Devolver información pública
+
+            res.set("Cache-Control", "no-store").json({
+                id,
+                name,
+                email,
+                role,
+                token,
+            });
+
+
+        } catch {
+
+            res.status(500).json({
+                message: "No se pudo iniciar sesión.",
             });
         }
-
-
-        // Generar identificador de sesión
-
-        const token = randomUUID();
-
-
-        // Duración de la sesión de ocho horas
-
-        sessions.set(token, {
-            id: user.id,
-            expires: Date.now() + 8 * 3600000,
-        });
-
-
-        // Devolver únicamente información pública
-
-        const {
-            id,
-            name,
-            role,
-        } = user;
-
-        res.set("Cache-Control", "no-store").json({
-            id,
-            name,
-            email,
-            role,
-            token,
-        });
     });
-
 
     // ==================================================
     // IDENTIFICAR AL USUARIO AUTENTICADO
@@ -406,22 +431,30 @@ module.exports = function history(app, db, router) {
 
 
     // ==================================================
-    // EVITAR EXPONER CONTRASEÑAS
+    // EVITAR EXPONER CONTRASEÑAS Y HASHES
     // ==================================================
 
     router.render = (req, res) => {
 
         const data = JSON.stringify(
+
             res.locals.data,
+
             (key, value) =>
-                key === "password"
+
+                [
+                    "password",
+                    "passwordHash",
+                    "currentPassword",
+                ].includes(key)
+
                     ? undefined
+
                     : value
         );
 
         res.type("json").send(data);
     };
-
 
     // ==================================================
     // RESTRINGIR RUTAS GENÉRICAS DE JSON SERVER
@@ -463,9 +496,18 @@ module.exports = function history(app, db, router) {
 
         if (
             req.path.includes("%") ||
+
+            (
+                /\/(users|db)\/?$/i.test(req.path) &&
+                req.path.split("/").filter(Boolean).length > 1
+            ) ||
+
             /^\/db\/?$/i.test(req.path) ||
+
             /\/transactions(\/|$)/i.test(req.path) ||
+
             "_embed" in req.query ||
+
             "_expand" in req.query
         ) {
             return res.sendStatus(403);
@@ -474,82 +516,13 @@ module.exports = function history(app, db, router) {
         next();
     });
 
+        // ==================================================
+        // REGISTRO Y ACTUALIZACIÓN DE USUARIOS
+        // ==================================================
 
-    // ==================================================
-    // PROTEGER ACTUALIZACIÓN DE USUARIOS
-    // ==================================================
-
-    app.use("/users", (req, res, next) => {
-
-        // Evitar consultas de contraseña desde la URL
-
-        if (
-            Object.keys(req.query).some(
-                key => key.startsWith("password")
-            )
-        ) {
-            return res.sendStatus(400);
-        }
-
-
-        // Mantener consultas y registro
-
-        if (
-            ["GET", "HEAD"].includes(req.method) ||
-            (
-                req.method === "POST" &&
-                req.path === "/"
-            )
-        ) {
-            return next();
-        }
-
-
-        // Cada usuario modifica su propio perfil
-
-        if (
-            !req.owner ||
-            req.method !== "PATCH" ||
-            req.path !== "/" + req.owner.id
-        ) {
-            return res.sendStatus(403);
-        }
-
-
-        const allowedFields = [
-            "name",
-            "phone",
-            "password",
-            "currentPassword",
-        ];
-
-
-        if (
-            Object.keys(req.body).some(
-                key => !allowedFields.includes(key)
-            )
-        ) {
-            return res.sendStatus(400);
-        }
-
-
-        // Verificar contraseña actual
-
-        if (
-            "password" in req.body &&
-            req.body.currentPassword !==
-                req.owner.password
-        ) {
-            return res.status(403).json({
-                message: "La contraseña actual es incorrecta.",
-            });
-        }
-
-
-        // Evitar guardar la contraseña anterior
-
-        delete req.body.currentPassword;
-
-        next();
-    });
-};
+        require("./users.cjs")(
+            app,
+            db,
+            sessions
+        );
+    };
