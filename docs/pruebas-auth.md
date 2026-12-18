@@ -1,121 +1,144 @@
+
 # Pruebas de operaciones de autenticación
 
-Prototipo académico de banca en línea inspirado en Nequi. Todos los datos son ficticios.
+Prototipo académico de banca en línea inspirado en Nequi. Todos los datos utilizados son ficticios.
 
-Este documento registra las pruebas básicas de las operaciones de `users` que necesitan el registro y el inicio de sesión (M1). Complementa el [contrato de datos](contrato-datos.md).
+Este documento describe las pruebas de las operaciones CRUD de usuarios utilizadas por los procesos de registro e inicio de sesión (M1). Complementa el [contrato de datos](contrato-datos.md).
 
 ## 1. Cómo ejecutar las pruebas
 
-Desde la raíz del proyecto, con las dependencias instaladas (`npm install`):
+Desde la raíz del proyecto, con las dependencias instaladas mediante `npm install`, ejecutar:
+
+```bash
+npm run test:auth
+```
+
+También se pueden ejecutar directamente con:
 
 ```bash
 bash tests/auth-crud.sh
 ```
 
-El script levanta su propio JSON Server en el puerto **3999** con una **copia temporal** de `db.json`. Por eso:
+El script levanta su propio JSON Server en el puerto **3999**, utilizando una copia temporal de `db.json`.
 
-- no modifica `db.json`;
-- no choca con `npm run api` (puerto 3000), así que puedes tenerlo encendido;
-- termina con código 0 si todo pasa y distinto de 0 si algo falla.
+Características de la ejecución:
 
-Resultado esperado: `Resultado: 23 correctas, 0 fallidas`.
+- No modifica el archivo `db.json` original.
+- No interfiere con el servidor principal que utiliza el puerto 3000.
+- Detiene el proceso temporal y elimina los archivos creados al finalizar.
+- Termina con código 0 si todas las pruebas pasan y con un código distinto de 0 si alguna falla.
 
-## 2. Operaciones cubiertas
+El resultado esperado debe verificarse ejecutando el script. No se considera un resultado comprobado hasta realizar la ejecución.
 
-| Operación | Función de `api.js` | Petición |
+## 2. Alcance de las pruebas
+
+Las pruebas de `tests/auth-crud.sh` verifican operaciones CRUD de usuarios directamente contra JSON Server.
+
+**Importante:** estas pruebas no ejecutan el flujo completo de autenticación del servidor personalizado ni prueban las pantallas del frontend.
+
+| Operación | Petición | Alcance |
 |---|---|---|
-| Iniciar sesión | `getUserByCredentials(email, password)` | `GET /users?email=...&password=...` |
-| Verificar correo duplicado | `getUserByEmail(email)` | `GET /users?email=...` |
-| Verificar documento duplicado | `getUserByDocument(document)` | `GET /users?document=...` |
-| Registrar usuario | `createUser(user)` | `POST /users` |
-| Consultar usuario por id | `getUserById(id)` | `GET /users/:id` |
-| Editar perfil | `updateUser(id, changes)` | `PATCH /users/:id` |
+| Consultar usuarios | `GET /users` | Listado de usuarios semilla. |
+| Buscar por correo | `GET /users?email=...` | Verificación de existencia. |
+| Buscar por documento | `GET /users?document=...` | Verificación de existencia. |
+| Consultar credenciales | `GET /users?email=...&password=...` | Comportamiento del filtro de JSON Server. |
+| Registrar usuario | `POST /users` | Creación de un registro. |
+| Consultar usuario por ID | `GET /users/:id` | Consulta de un usuario. |
+| Actualizar perfil | `PATCH /users/:id` | Modificación de información. |
+
+Las operaciones anteriores describen el comportamiento del servidor JSON Server utilizado por el script de pruebas. No deben interpretarse como una descripción completa de los mecanismos de autenticación o autorización del sistema.
 
 ## 3. Casos probados
 
-### Lectura (login y duplicados)
+El script contempla los siguientes escenarios:
 
-| # | Caso | Resultado esperado |
-|---|---|---|
-| 1 | Listar usuarios | 4 usuarios semilla |
-| 2 | Login con correo y contraseña correctos | 1 usuario |
-| 3 | Login con contraseña incorrecta | Lista vacía |
-| 4 | Login con correo inexistente | Lista vacía |
-| 5 | Código HTTP de un login fallido | 200 (no es un error) |
-| 6 | Correo existente | Se detecta (1 resultado) |
-| 7 | Correo libre | No se detecta (0 resultados) |
-| 8 | Documento existente | Se detecta (1 resultado) |
-| 9 | Documento libre | No se detecta (0 resultados) |
-| 10 | Correo en mayúsculas (`LAURA@correo.com`) | No coincide: el filtro distingue mayúsculas |
-| 11 | Correo y documento de usuarios distintos en la misma consulta | Lista vacía: los filtros se combinan con **Y** |
-| 12 | `GET /users/9999` | 404 |
+### Lectura
 
-### Creación (registro)
+- Listado de usuarios semilla.
+- Consulta de credenciales correctas.
+- Consulta con contraseña incorrecta.
+- Consulta con correo inexistente.
+- Respuesta HTTP de una consulta sin coincidencias.
+- Detección de correos existentes y libres.
+- Detección de documentos existentes y libres.
+- Diferencia entre correos en mayúsculas y minúsculas.
+- Combinación de filtros de correo y documento.
+- Respuesta 404 para un usuario inexistente.
 
-| # | Caso | Resultado esperado |
-|---|---|---|
-| 13 | `POST /users` con datos válidos | 201 y el usuario recibe un `id` nuevo |
-| 14 | Correo con signo `+` consultado **codificado** | 1 resultado |
-| 15 | Correo con signo `+` consultado **sin codificar** | 0 resultados (el `+` se interpreta como espacio) |
-| 16 | Iniciar sesión con el usuario recién creado | 1 usuario |
-| 17 | Consultar su correo y su documento después de crearlo | Ya aparecen como duplicados |
+### Creación
 
-### Lo que JSON Server no hace por nosotros
+- Registro de un usuario con información válida.
+- Asignación de identificador al nuevo usuario.
+- Consulta de correos que contienen el signo `+`.
+- Diferencias entre parámetros codificados y sin codificar.
+- Consulta posterior del usuario creado.
+- Detección de correo y documento después del registro.
 
-| # | Caso | Resultado |
-|---|---|---|
-| 18 | `POST /users` con un correo que ya existe | **201: lo acepta** |
-| 19 | Consultar ese correo después | 2 usuarios con el mismo correo |
+### Validación de duplicados
 
-### Actualización (perfil)
+JSON Server no impone automáticamente restricciones de unicidad para los campos de correo y documento.
 
-| # | Caso | Resultado esperado |
-|---|---|---|
-| 20 | `PATCH /users/1` con un teléfono nuevo | 200 |
-| 21 | `PATCH /users/9999` | 404 |
+Por ello, el script comprueba que puede aceptar registros duplicados. La prevención de duplicados debe realizarse mediante la lógica correspondiente de la aplicación.
 
-## 4. Manejo de errores en `api.js`
+### Actualización
 
-Probado llamando a las funciones de `js/api.js` directamente:
+- Modificación del teléfono de un usuario existente.
+- Respuesta 404 al intentar actualizar un usuario inexistente.
 
-| Situación | Qué ocurre |
-|---|---|
-| JSON Server apagado | Lanza `ApiError` con el mensaje «No se pudo conectar con el servidor. Verifica que esté en ejecución.» |
-| Recurso inexistente (`getUserById(9999)`) | Lanza `ApiError` con `status` 404 y mensaje «No se pudo cargar el usuario.» |
-| Usuario o contraseña incorrectos | **No** lanza error: devuelve `null`. Quien llama decide mostrar el mensaje |
-| Correo o documento libre | Devuelve `null` |
+## 4. Registro e inicio de sesión en el frontend
 
-Las pantallas pueden mostrar el mensaje directamente:
+El proyecto cuenta con una capa de servicios de autenticación en `js/services/authService.js`.
 
-```js
-try {
-  const user = await getUserByCredentials(email, password);
-  if (!user) {
-    Swal.fire("Error", "Correo o contraseña incorrectos.", "error");
-    return;
-  }
-} catch (error) {
-  Swal.fire("Error", error.message, "error");
-}
+De acuerdo con la implementación identificada:
+
+- El registro utiliza `getUserByEmail` y `getUserByDocument` para consultar posibles duplicados.
+- La creación del usuario se realiza mediante `createUser`.
+- El inicio de sesión utiliza `getUserByCredentials`.
+- Antes de consultar las credenciales, el correo se normaliza mediante `trim()` y `toLowerCase()`.
+- La sesión se almacena en `sessionStorage`.
+
+La función `getUserByCredentials` pertenece a la capa de acceso a datos de `js/api.js`. Su petición y el mecanismo exacto de autenticación deben consultarse en la implementación actual antes de documentar una ruta HTTP específica.
+
+## 5. Manejo de sesión
+
+El servicio de autenticación utiliza `sessionStorage` para conservar temporalmente la información de sesión.
+
+Esto significa que la información almacenada en esa sesión del navegador no está diseñada para mantenerse después de cerrar la pestaña o finalizar la sesión del navegador.
+
+La autenticación y autorización deben distinguirse:
+
+- El frontend puede conservar información para identificar la sesión de navegación.
+- La autorización de operaciones protegidas debe verificarse en el servidor.
+- No se deben considerar los datos almacenados en el navegador como prueba suficiente de identidad o permisos.
+
+## 6. Limitaciones
+
+- Las contraseñas de los datos ficticios se almacenan en texto plano en `db.json`.
+- El script `tests/auth-crud.sh` consulta credenciales mediante filtros de JSON Server; no prueba el mecanismo completo de autenticación.
+- Las pruebas CRUD no verifican las pantallas de registro e inicio de sesión.
+- Las pruebas CRUD no comprueban por sí solas la autorización de las rutas del servidor personalizado.
+- El proyecto es un prototipo académico y no debe utilizarse con información personal, financiera o credenciales reales.
+
+## 7. Ejecución de pruebas
+
+Para ejecutar exclusivamente las pruebas CRUD de autenticación:
+
+```bash
+npm run test:auth
 ```
 
-## 5. Conclusiones para registro y login
+Para ejecutar las cinco suites configuradas en `package.json`:
 
-Lo que se desprende de las pruebas y debe tener en cuenta quien construya el registro y el login (los puntos por confirmar están en la sección 6):
+```bash
+npm test
+```
 
-1. **Duplicados:** hay que consultar `getUserByEmail` y `getUserByDocument` por separado antes de `createUser`. El caso 11 demuestra que combinarlos en una sola petición no sirve, y el caso 18 demuestra que el servidor no rechaza duplicados por sí mismo.
-2. **Mayúsculas en el correo:** el caso 10 muestra que `LAURA@correo.com` no encuentra a `laura@correo.com`. Al registrar y al iniciar sesión, el frontend debe pasar el correo a minúsculas y quitar espacios (`email.trim().toLowerCase()`). Si no, un usuario podría registrar el mismo correo con otra capitalización.
-3. **Codificación de la URL:** las funciones de `api.js` ya codifican los parámetros con `encodeURIComponent`, así que correos con `+` funcionan. Por eso las pantallas **no deben armar URLs a mano**.
-4. **Login fallido no es un error HTTP:** responde 200 con lista vacía. `getUserByCredentials` devuelve `null` en ese caso.
-5. **Menores de edad:** si la persona tiene menos de 18 años, no se llama a `createUser`; la validación se hace antes en el frontend.
+El comando `npm test` ejecuta, en secuencia:
 
-## 6. Pendiente de confirmar con Juan
+1. `test:auth`
+2. `test:operations`
+3. `test:transfers`
+4. `test:accounts`
+5. `test:history`
 
-- [ ] Que el registro consulta correo y documento por separado antes de crear.
-- [ ] Que el correo se normaliza a minúsculas en registro y login.
-- [ ] Qué datos guarda la sesión (`localStorage` o `sessionStorage`): se sugiere guardar solo `id` y `name`, no la contraseña.
-
-## 7. Limitaciones
-
-- Las contraseñas se guardan y se consultan en texto plano, y `getUserByCredentials` las envía en la URL. Es aceptable solo porque son datos ficticios.
-- Las pruebas verifican el backend simulado y la capa `api.js`; no prueban las pantallas.
+Los resultados deben registrarse a partir de una ejecución real.
