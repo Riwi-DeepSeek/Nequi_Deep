@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Historial de movimientos | Nequi Deep</title>
+
+
+    <!-- Estilos generales del proyecto -->
+
+    <link
+        rel="stylesheet"
+        href="../css/output.css"
+    >
+
+
+    <!-- Estilos específicos del historial -->
+
+    <link
+        rel="stylesheet"
+        href="../css/history.css"
+    >
+
+
+    <!-- Lógica del historial -->
+
+    <script
+        type="module"
+        src="../js/pages/history.js">
+    </script>
+
+</head>
+
+
+<body>
+
+    <main>
+
+
+        <!-- =========================================
+             NAVEGACIÓN
+        ========================================== -->
+
+        <a href="./dashboard.html">
+            ← Volver al inicio
+        </a>
+
+
+        <h1>Historial de movimientos</h1>
+
+
+        <!-- =========================================
+             FORMULARIO DE FILTROS
+        ========================================== -->
+
+        <form id="filters">
+
+
+            <!-- Tipo de movimiento -->
+
+            <label>
+
+                Tipo de movimiento
+
+                <select name="type">
+
+                    <option value="">
+                        Todos
+                    </option>
+
+                    <option value="deposit">
+                        Depósitos
+                    </option>
+
+                    <option value="withdrawal">
+                        Retiros
+                    </option>
+
+                    <option value="transfer_sent">
+                        Transferencias enviadas
+                    </option>
+
+                    <option value="transfer_received">
+                        Transferencias recibidas
+                    </option>
+
+                </select>
+
+            </label>
+
+
+            <!-- Fecha inicial -->
+
+            <label>
+
+                Desde
+
+                <input
+                    name="from"
+                    type="date"
+                >
+
+            </label>
+
+
+            <!-- Fecha final -->
+
+            <label>
+
+                Hasta
+
+                <input
+                    name="to"
+                    type="date"
+                >
+
+            </label>
+
+
+            <!-- Aplicar filtros -->
+
+            <button type="submit">
+                Aplicar filtros
+            </button>
+
+
+            <!-- Limpiar filtros -->
+
+            <button type="reset">
+                Limpiar
+            </button>
+
+
+        </form>
+
+
+        <!-- =========================================
+             RESULTADOS DEL HISTORIAL
+        ========================================== -->
+
+        <section aria-label="Resultados">
+
+
+            <!-- Estado de carga, vacío o error -->
+
+            <p
+                id="status"
+                role="status"
+            >
+                Cargando movimientos…
+            </p>
+
+
+            <!-- Botón para recuperar consultas fallidas -->
+
+            <button
+                type="button"
+                id="retry"
+                hidden
+            >
+                Reintentar
+            </button>
+
+
+            <!-- Listado dinámico de movimientos -->
+
+            <ul id="rows"></ul>
+
+
+            <!-- =====================================
+                 PAGINACIÓN
+            ====================================== -->
+
+            <nav
+                aria-label="Paginación"
+                hidden
+            >
+
+                <button
+                    type="button"
+                    id="prev"
+                >
+                    Anterior
+                </button>
+
+
+                <span id="page"></span>
+
+
+                <button
+                    type="button"
+                    id="next"
+                >
+                    Siguiente
+                </button>
+
+            </nav>
+
+
+        </section>
+
+
+    </main>
+
+</body>
+
+</html>
