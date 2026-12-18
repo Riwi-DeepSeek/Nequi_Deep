@@ -7,9 +7,9 @@
       "birthDate": "1998-05-14",
       "email": "laura@correo.com",
       "phone": "3000000001",
-      "password": "Demo1234*",
       "role": "client",
-      "createdAt": "2026-01-10T10:00:00Z"
+      "createdAt": "2026-01-10T10:00:00Z",
+      "passwordHash": "scrypt-v1:2ea4607c716b1feef66b6039de37dcd6:a4116c8eb76ede54f7413ddc32a33ce01be7c7c5d0de9df3a28ed0903c29d4ff"
     },
     {
       "id": 2,
@@ -18,9 +18,9 @@
       "birthDate": "1990-08-22",
       "email": "carlos@correo.com",
       "phone": "3000000002",
-      "password": "Demo1234*",
       "role": "client",
-      "createdAt": "2026-01-15T09:00:00Z"
+      "createdAt": "2026-01-15T09:00:00Z",
+      "passwordHash": "scrypt-v1:68fbdf396920eb8bf59ca6ba32f90483:662317e7bfb4c147e1419ae179e1939fd6ff58fb9a361a6415cd9491383c90de"
     },
     {
       "id": 3,
@@ -29,9 +29,9 @@
       "birthDate": "2001-02-03",
       "email": "valentina@correo.com",
       "phone": "3000000003",
-      "password": "Demo1234*",
       "role": "client",
-      "createdAt": "2026-02-01T14:00:00Z"
+      "createdAt": "2026-02-01T14:00:00Z",
+      "passwordHash": "scrypt-v1:63d7b058917b6b480ee05b950e4bffba:6acda583e6f73c4fcbe1be3e0e01f92fab3b624beba6541a8d1450f9c1cc5e91"
     },
     {
       "id": 4,
@@ -40,9 +40,9 @@
       "birthDate": "1985-11-30",
       "email": "santiago@correo.com",
       "phone": "3000000004",
-      "password": "Demo1234*",
       "role": "client",
-      "createdAt": "2026-03-01T08:30:00Z"
+      "createdAt": "2026-03-01T08:30:00Z",
+      "passwordHash": "scrypt-v1:04c96bc9ab898760fe9951b7cf02d6fe:7612672ee11d8d8c6e66b28dc6c9056668bca38f5bc2363f3a7e219f1fa1ca46"
     },
     {
       "name": "645asd",
@@ -50,10 +50,10 @@
       "birthDate": "2002-01-29",
       "phone": "3005550005",
       "email": "lakdskus@gmaim.com",
-      "password": "123456",
       "role": "client",
       "createdAt": "2026-12-14T22:54:47.795Z",
-      "id": 5
+      "id": 5,
+      "passwordHash": "scrypt-v1:4514c04c9452968004851f241eeaccc4:a32ef810ac4088bd96a47bb84d3996cdc2871d01d3159717427c872107e5e6fb"
     },
     {
       "name": "Juan Orozco",
@@ -61,10 +61,10 @@
       "birthDate": "2007-10-02",
       "phone": "3209769383",
       "email": "juanesgomez1002@gmail.com",
-      "password": "123456",
       "role": "client",
       "createdAt": "2026-12-14T22:56:40.962Z",
-      "id": 6
+      "id": 6,
+      "passwordHash": "scrypt-v1:e6a5540b2e65463cca669b67eabbd405:217a3e4a64fade5b3cbea9d609a21646fc261f028bc4eb97df961f72fb1ae4a0"
     },
     {
       "name": "antonio p",
@@ -72,10 +72,10 @@
       "birthDate": "2007-10-02",
       "phone": "3005550007",
       "email": "juanesgo2mez1002@gmail.com",
-      "password": "1",
       "role": "client",
       "createdAt": "2026-12-14T22:59:49.379Z",
-      "id": 7
+      "id": 7,
+      "passwordHash": "scrypt-v1:8b39ec2098ff68f61d7a31b4d68d2680:7208a6f100a1c0b2614e550aed28867a1f1c97741349cffbc2e6e0f94f3c2983"
     }
   ],
   "accounts": [
