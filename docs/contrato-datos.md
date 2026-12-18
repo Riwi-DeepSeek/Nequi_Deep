@@ -29,7 +29,7 @@ Este documento fija los nombres de campos, las relaciones y los endpoints que el
 | `birthDate` | string | sí | `YYYY-MM-DD`. No puede ser futura y la persona debe tener 18 años o más |
 | `email` | string | sí | Correo. **Único** |
 | `phone` | string | sí | Teléfono |
-| `password` | string | sí | Contraseña en texto plano (ver limitaciones) |
+| `passwordHash` | string | sí | Resultado de scrypt con salt aleatorio individual. Campo exclusivo del servidor. |
 | `role` | string | sí | `client` (valor usado hoy) |
 | `createdAt` | string | sí | Fecha de creación en ISO 8601 UTC |
 
@@ -43,7 +43,7 @@ Ejemplo:
   "birthDate": "1998-05-14",
   "email": "laura@correo.com",
   "phone": "3000000001",
-  "password": "Demo1234*",
+  "passwordHash": "scrypt-v1:<salt>:<hash>"
   "role": "client",
   "createdAt": "2026-01-10T10:00:00Z"
 }
@@ -690,3 +690,56 @@ activas y bloqueadas.
 ### Pruebas
 
 Ejecutar npm run test:history.
+
+## Protección de contraseñas — SCRUM-79
+
+Las contraseñas se almacenan mediante el algoritmo
+scrypt, incluido en el módulo node:crypto de Node.js.
+
+### Configuración
+
+| Parámetro | Valor |
+|---|---|
+| Algoritmo | scrypt |
+| Versión | scrypt-v1 |
+| Salt | 16 bytes aleatorios |
+| Resultado | 32 bytes |
+| N | 32768 |
+| r | 8 |
+| p | 3 |
+| Codificación | Hexadecimal |
+
+### Registro
+
+El servidor genera una sal aleatoria individual
+para cada usuario y calcula el hash correspondiente.
+
+Se almacena exclusivamente el campo passwordHash.
+
+### Inicio de sesión
+
+El servidor recupera la sal del usuario, calcula
+el resultado de la contraseña introducida y lo
+compara mediante timingSafeEqual.
+
+### Cambio de contraseña
+
+Se comprueba la contraseña actual antes de generar
+una nueva sal y un nuevo hash.
+
+Las demás sesiones del usuario se invalidan.
+
+### Migración
+
+El comando node server/migrate-passwords.cjs permite
+migrar usuarios existentes que todavía tengan una
+contraseña almacenada en texto plano.
+
+La migración debe ejecutarse con el servidor detenido.
+
+### Privacidad
+
+Las respuestas de usuarios excluyen password,
+passwordHash y currentPassword.
+
+El proyecto utiliza exclusivamente datos ficticios.

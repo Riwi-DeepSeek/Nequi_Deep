@@ -533,12 +533,40 @@ La documentación técnica y funcional se encuentra en la carpeta `docs/`.
 ## Limitaciones del prototipo
 
 - El proyecto utiliza datos ficticios y no debe utilizarse para operaciones bancarias reales.
-- Las contraseñas de los datos de demostración se almacenan en texto plano en `db.json`.
 - El frontend utiliza `sessionStorage` para conservar información temporal de sesión.
 - Las pruebas CRUD de autenticación no comprueban por sí solas la autenticación y autorización del servidor.
 - JSON Server no proporciona garantías transaccionales completas para operaciones financieras.
 - La implementación es académica y no cuenta con las garantías de seguridad, disponibilidad y consistencia de una plataforma bancaria de producción.
 
 ---
+
+## Protección de contraseñas
+
+Nequi Deep utiliza scrypt mediante el módulo
+node:crypto para almacenar las contraseñas.
+
+Cada usuario dispone de una sal aleatoria individual.
+
+El servidor protege las contraseñas durante el registro
+y el cambio de contraseña, y verifica las credenciales
+durante el inicio de sesión.
+
+No se requieren dependencias adicionales.
+
+### Migración de datos anteriores
+
+Para migrar una base de datos anterior a esta versión,
+detener el servidor y ejecutar:
+
+    node server/migrate-passwords.cjs
+
+Los usuarios que ya tengan un hash válido se conservan.
+
+### Pruebas
+
+    npm run test:auth
+
+Las credenciales de demostración continúan disponibles
+exclusivamente para el entorno académico.
 
 **Nequi Deep — Proyecto académico de formación en desarrollo de software.**

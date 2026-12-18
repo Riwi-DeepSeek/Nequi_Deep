@@ -7,6 +7,9 @@ const { once } = require("node:events");
 
 const createApi = require("../server/api.cjs");
 
+const {
+    hashPassword,
+} = require("../server/passwords.cjs");
 
 // ======================================================
 // PRUEBAS DE TRANSFERENCIAS (SCRUM-73)
@@ -23,7 +26,7 @@ test("SCRUM-73", async t => {
             {
                 id: 1,
                 email: "a@test.co",
-                password: "demo",
+                passwordHash: await hashPassword("demo"),
             },
             {
                 id: 2,

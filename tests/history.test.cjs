@@ -9,6 +9,9 @@ const { once } = require("node:events");
 
 const createApi = require("../server/api.cjs");
 
+const {
+    hashPassword,
+} = require("../server/passwords.cjs");
 
 // ======================================================
 // PRUEBAS SCRUM-88
@@ -76,7 +79,7 @@ test(
                     {
                         id: 1,
                         email: "a@test.co",
-                        password: "demo",
+                        passwordHash: await hashPassword("demo"),
                     },
                     {
                         id: 2,
