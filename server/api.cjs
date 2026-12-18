@@ -20,6 +20,9 @@ function createApi(file) {
     // Permitir recibir cuerpos JSON
     app.use(jsonServer.bodyParser);
 
+    // Registrar sesiones e historial — SCRUM-88
+    require("./history.cjs")(app, db, router);
+
     // Registrar rutas de gestión de cuentas — SCRUM-84
     require("./accounts.cjs")(app, db);
 

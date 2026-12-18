@@ -11,6 +11,20 @@ export class ApiError extends Error {
 async function request(path, { method = "GET", body, errorMessage, timeoutMs } = {}) {
   const options = { method, headers: {} };
 
+  // SCRUM-88: enviar sesión al servidor
+
+  const token = sessionStorage.getItem("historyToken");
+
+  if (token) {
+    options.headers.Authorization = "Bearer " + token;
+  }
+
+  // Permitir cerrar sesión durante una redirección
+
+  if (method === "DELETE") {
+    options.keepalive = true;
+  }
+
   // Si se pide un tiempo máximo, la petición se cancela al cumplirse
   if (timeoutMs) {
     options.signal = AbortSignal.timeout(timeoutMs);
@@ -31,6 +45,40 @@ async function request(path, { method = "GET", body, errorMessage, timeoutMs } =
   }
 
   if (!response.ok) {
+
+    // SCRUM-88: sesión inexistente o vencida
+
+    if (
+      response.status === 401 &&
+      path.startsWith("/transactions")
+    ) {
+
+      sessionStorage.removeItem("historyToken");
+
+      sessionStorage.removeItem("user");
+
+      window.location.replace("./login.html");
+    }
+
+
+    // Recuperar mensajes específicos del servidor
+
+    if (
+      path === "/sessions" ||
+      path.startsWith("/users/") ||
+      path.startsWith("/transactions")
+    ) {
+
+      const detail = await response.json().catch(
+        () => null
+      );
+
+      throw new ApiError(
+        detail?.message || errorMessage,
+        response.status
+      );
+    }
+
   // Recuperar los errores específicos de operaciones
     if (
     path === "/operations" ||
@@ -95,10 +143,57 @@ export function getUserByPhone(phone) {
   });
 }
 
-export function getUserByCredentials(email, password) {
-  return requestFirst(`/users?email=${enc(email)}&password=${enc(password)}`, {
+// ======================================================
+// SCRUM-88: INICIAR SESIÓN
+// ======================================================
+
+export async function getUserByCredentials(
+  email,
+  password
+) {
+
+  const {
+    token,
+    ...user
+  } = await requestData("/sessions", {
+
+    method: "POST",
+
+    body: {
+      email,
+      password,
+    },
+
     errorMessage: "No se pudo iniciar sesión.",
   });
+
+
+  // Guardar identificador de sesión
+
+  sessionStorage.setItem(
+    "historyToken",
+    token
+  );
+
+  return user;
+}
+
+
+// ======================================================
+// SCRUM-88: CERRAR SESIÓN
+// ======================================================
+
+export function closeSession() {
+
+  if (!sessionStorage.getItem("historyToken")) {
+    return;
+  }
+
+  requestData("/sessions", {
+    method: "DELETE",
+  }).catch(() => {});
+
+  sessionStorage.removeItem("historyToken");
 }
 
 export function createUser(user) {
@@ -170,26 +265,58 @@ export function updateAccount(id, changes) {
 
 /* ---------- Movimientos ---------- */
 
-export function getTransactionsByAccount(accountId) {
-  return requestData(
-    `/transactions?accountId=${enc(accountId)}&_sort=date&_order=desc`,
-    { errorMessage: "No se pudieron cargar los movimientos." }
-  );
+// ======================================================
+// SCRUM-88: MOVIMIENTOS DE UNA CUENTA
+// ======================================================
+
+export async function getTransactionsByAccount(
+  accountId
+) {
+
+  const rows = [];
+
+  for (let page = 1; ; page++) {
+
+    const result = await getTransactionsPage({
+      accountIds: [accountId],
+      page,
+    });
+
+
+    rows.push(...result.transactions);
+
+
+    if (
+      !result.transactions.length ||
+      rows.length >= result.total
+    ) {
+      return rows;
+    }
+  }
 }
 
-export async function getLatestTransactions(accountIds, limit = 5) {
-  if (accountIds.length === 0) return [];
 
-  const params = new URLSearchParams();
-  accountIds.forEach((id) => params.append("accountId", id));
-  params.set("_sort", "date");
-  params.set("_order", "desc");
-  params.set("_limit", limit);
+// ======================================================
+// ÚLTIMOS MOVIMIENTOS DEL DASHBOARD
+// ======================================================
 
-  return requestData(`/transactions?${params}`, {
-    errorMessage: "No se pudieron cargar los movimientos.",
+export async function getLatestTransactions(
+  accountIds,
+  limit = 5
+) {
+
+  const result = await getTransactionsPage({
+    accountIds,
+    limit,
   });
+
+  return result.transactions;
 }
+
+
+// ======================================================
+// HISTORIAL CON FILTROS Y PAGINACIÓN
+// ======================================================
 
 export async function getTransactionsPage({
   accountIds,
@@ -198,25 +325,77 @@ export async function getTransactionsPage({
   to,
   page = 1,
   limit = ITEMS_PER_PAGE,
-}) {
-  if (accountIds.length === 0) {
-    return { transactions: [], total: 0, page, limit };
+} = {}) {
+
+
+  // Usuario sin cuentas
+
+  if (accountIds?.length === 0) {
+
+    return {
+      transactions: [],
+      total: 0,
+      page,
+      limit,
+    };
   }
 
-  const params = new URLSearchParams();
-  accountIds.forEach((id) => params.append("accountId", id));
-  if (type) params.set("type", type);
-  if (from) params.set("date_gte", `${from}T00:00:00.000Z`);
-  if (to) params.set("date_lte", `${to}T23:59:59.999Z`);
-  params.set("_sort", "date");
-  params.set("_order", "desc");
-  params.set("_page", page);
-  params.set("_limit", limit);
 
-  const { data, total } = await request(`/transactions?${params}`, {
-    errorMessage: "No se pudo cargar el historial.",
+  // Construir parámetros de consulta
+
+  const params = new URLSearchParams({
+    _page: page,
+    _limit: limit,
   });
-  return { transactions: data, total, page, limit };
+
+
+  // Filtro por cuentas
+
+  accountIds?.forEach(id => {
+    params.append("accountId", id);
+  });
+
+
+  // Filtro por tipo
+
+  if (type) {
+    params.set("type", type);
+  }
+
+
+  // Fecha inicial
+
+  if (from) {
+    params.set("from", from);
+  }
+
+
+  // Fecha final
+
+  if (to) {
+    params.set("to", to);
+  }
+
+
+  // Consultar backend
+
+  const {
+    data,
+    total,
+  } = await request(
+    "/transactions?" + params,
+    {
+      errorMessage: "No se pudo cargar el historial.",
+    }
+  );
+
+
+  return {
+    transactions: data,
+    total,
+    page,
+    limit,
+  };
 }
 
 export function createTransaction(transaction) {

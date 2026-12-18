@@ -139,19 +139,18 @@ passwordForm.addEventListener("submit", async event => {
     passwordButton.disabled = true;
     showPasswordError("");
     try {
-        // El prototipo usa JSON Server. La verificación definitiva corresponde al backend.
-        const user = await getUserById(session.id);
-        if (user.password !== current) {
-            showPasswordError("La contraseña actual es incorrecta.");
-            currentPassword.focus();
-            return;
-        }
+        // SCRUM-88: validar contraseña desde el backend
+
         if (!hasActiveSession()) return;
-        await updateUser(session.id, { password });
+
+        await updateUser(session.id, {
+            password,
+            currentPassword: current,
+        });
         passwordForm.reset();
         await Swal.fire("Contraseña actualizada", "Usa la nueva contraseña en tu próximo inicio de sesión.", "success");
-    } catch {
-        showPasswordError("No se pudo confirmar el cambio de contraseña. Revisa tu conexión.");
+    } catch (error) {
+    showPasswordError(error.message);
     } finally {
         passwordButton.disabled = false;
     }

@@ -336,5 +336,39 @@ SCRUM-96: documentar y automatizar pruebas CRUD de autenticación
 
 ## Limitaciones del prototipo
 
-- Las contraseñas se guardan en texto plano en `db.json`, y el inicio de sesión las envía en la URL. Es aceptable solo porque son datos ficticios; un backend real debe cifrarlas y ofrecer un endpoint de autenticación propio.
-- JSON Server no valida datos ni controla accesos: toda validación vive en el frontend.
+- Las contraseñas se almacenan en texto plano en db.json.
+- El inicio de sesión utiliza POST /sessions.
+- Las sesiones se almacenan temporalmente en memoria.
+- El historial valida la identidad del usuario desde
+  el servidor.
+- Los demás módulos conservan sus propios controles.
+- El proyecto utiliza exclusivamente datos ficticios.
+
+## Consulta de movimientos — SCRUM-88
+
+El proyecto permite consultar movimientos asociados
+a las cuentas del usuario autenticado.
+
+### Funcionalidades
+
+- Consulta de movimientos propios.
+- Filtros por cuenta.
+- Filtros por tipo.
+- Filtros por rango de fechas.
+- Paginación de diez registros.
+- Orden descendente por fecha.
+- Consulta histórica de cuentas bloqueadas.
+- Validación de sesión desde el servidor.
+
+### Ejecución
+
+Iniciar el servidor personalizado mediante npm start.
+
+Al reiniciar el servidor, el usuario debe iniciar
+sesión nuevamente.
+
+### Pruebas
+
+Ejecutar npm run test:history para validar el módulo.
+
+Ejecutar npm test para comprobar todas las pruebas.
